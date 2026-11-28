@@ -51,7 +51,7 @@ const insurancePartners = healthcareSchemes.map((s) => ({
 
 export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageBooking }) {
   const [current, setCurrent] = useState(0);
-  const [autoplay, setAutoplay] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [callbackSubmitted, setCallbackSubmitted] = useState(false);
   const [callbackForm, setCallbackForm] = useState({ name: '', phone: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,21 +75,29 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
     return () => window.removeEventListener('resize', updateHeaderHeight);
   }, []);
 
+  // Preload all slide images for flicker-free smooth transitions
   useEffect(() => {
-    if (!autoplay) return;
+    slides.forEach((slide) => {
+      if (slide?.image) {
+        const img = new Image();
+        img.src = slide.image;
+      }
+    });
+  }, [slides]);
+
+  useEffect(() => {
+    if (isPaused || slides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 6500);
+    }, 6000);
     return () => clearInterval(timer);
-  }, [autoplay, slides.length]);
+  }, [current, isPaused, slides.length]);
 
   const nextSlide = () => {
-    setAutoplay(false);
     setCurrent((prev) => (prev + 1) % slides.length);
   };
 
   const prevSlide = () => {
-    setAutoplay(false);
     setCurrent((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
@@ -163,24 +171,32 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
   };
 
   return (
-    <div className="nims-hero-custom-container">
+    <div
+      className="nims-hero-custom-container"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       {/* 1. BACKGROUND FULL HERO SLIDER */}
       <div className="nims-hero-bg-slider">
-        <AnimatePresence mode="sync">
+        <AnimatePresence initial={false} mode="sync">
           <motion.div
             key={current}
-            initial={{ opacity: 0, scale: 1.03 }}
+            initial={{ opacity: 0, scale: 1.035 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="nims-hero-bg-item"
+            exit={{ opacity: 0, scale: 0.99 }}
+            transition={{
+              opacity: { duration: 1.05, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: 1.35, ease: [0.22, 1, 0.36, 1] }
+            }}
+            className={`nims-hero-bg-item${slides[current]?.isBanner ? ' nims-hero-bg-item--banner' : ''}`}
           >
             <img 
               src={slides[current].image} 
-              alt="NIMS Medical College & Hospital" 
-              className="nims-hero-img" 
+              alt={slides[current].alt || 'NIMS Medical College & Hospital'} 
+              className="nims-hero-img"
+              style={slides[current].objectPosition ? { objectPosition: slides[current].objectPosition } : undefined}
             />
-            <div className="nims-hero-soft-vignette" />
+            {!slides[current]?.isBanner && <div className="nims-hero-soft-vignette" />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -188,7 +204,16 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
       {/* 2. HERO CONTENT WRAPPER */}
       <div className="container nims-hero-content-wrapper">
         {/* LEFT SIDE: ULTRA-TRANSPARENT CRYSTAL GLASS CALLBACK CARD */}
-        <div className="hero-request-column-left">
+        <AnimatePresence>
+          {!slides[current]?.hideCallback && (
+            <motion.div
+              key="hero-callback-col"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="hero-request-column-left"
+            >
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -294,7 +319,9 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
               </a>
             </div>
           </div>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* RIGHT SIDE: OPEN HERO VIEW */}
         <div className="hero-right-open-view" />
@@ -304,10 +331,10 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
       {slides.length > 1 && (
         <>
           <button onClick={prevSlide} className="hero-nav-arrow arrow-prev" aria-label="Previous slide">
-            <ChevronLeft size={22} />
+            <ChevronLeft size={16} />
           </button>
           <button onClick={nextSlide} className="hero-nav-arrow arrow-next" aria-label="Next slide">
-            <ChevronRight size={22} />
+            <ChevronRight size={16} />
           </button>
 
           {/* TOP RIGHT SLIDE DOTS */}
@@ -318,7 +345,6 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
                   key={idx} 
                   className={`hero-dot ${idx === current ? 'active' : ''}`}
                   onClick={() => {
-                    setAutoplay(false);
                     setCurrent(idx);
                   }}
                   aria-label={`Go to slide ${idx + 1}`}

@@ -315,11 +315,28 @@ export default function Home({ onOpenBooking, onOpenPackageBooking }) {
     {
       id: 0,
       image: '/assets/slider/slider3.png',
+      alt: 'NIMS Medical College & Hospital',
       badge: '⚡ 24×7 Level-1 Emergency & Quaternary Care',
       titlePart1: 'Healing built on ',
       highlightWord: 'trust, ',
       titlePart2: 'powered by clinical expertise.',
       subtitle: "One of India's largest 2,400-bed super-speciality & research hospitals.",
+      primaryCta: 'Book OPD Visit',
+      secondaryCta: 'Explore Specialities',
+      secondaryLink: '/specialities'
+    },
+    {
+      id: 1,
+      image: '/assets/slider/nims-jansewa-bus-wide.jpg',
+      alt: 'NIMS Hospital Free Jansewa Bus Service',
+      isBanner: true,
+      hideCallback: true,
+      objectPosition: 'center center',
+      badge: '🚌 निम्स फ्री जनसेवा बस — सफर निःशुल्क • उपचार निःशुल्क',
+      titlePart1: 'Free Jansewa Bus ',
+      highlightWord: 'Service, ',
+      titlePart2: 'Daily to NIMS Hospital.',
+      subtitle: 'Free travel & free treatment — daily buses from Jaipur City, Mahendragarh, Neem Ka Thana, Alwar, Kaman, Nagaur & Ringas.',
       primaryCta: 'Book OPD Visit',
       secondaryCta: 'Explore Specialities',
       secondaryLink: '/specialities'
