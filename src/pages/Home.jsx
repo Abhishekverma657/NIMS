@@ -330,7 +330,6 @@ export default function Home({ onOpenBooking, onOpenPackageBooking }) {
       image: '/assets/slider/nims-jansewa-bus-wide.jpg',
       alt: 'NIMS Hospital Free Jansewa Bus Service',
       isBanner: true,
-      hideCallback: true,
       objectPosition: 'center center',
       badge: '🚌 निम्स फ्री जनसेवा बस — सफर निःशुल्क • उपचार निःशुल्क',
       titlePart1: 'Free Jansewa Bus ',
