@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Calendar, Clock, User, Phone, CheckCircle2, ChevronRight, ArrowLeft, ShieldCheck, HeartPulse, Loader2, CreditCard, Building2, Wallet, Check, ChevronDown, Search } from 'lucide-react';
 import { specialitiesData } from '../../data/specialitiesData';
@@ -265,7 +267,7 @@ export default function BookingDrawer({ isOpen, onClose, prefill }) {
 
       // If Online: Call Centralized Payment Gateway
       if (isOnline) {
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001/api';
         const currentOrigin = window.location.origin;
         const returnUrl = `${currentOrigin}/?opdPayment=success&bookingId=${encodeURIComponent(bookingId)}&token=${encodeURIComponent(finalToken)}&doc=${encodeURIComponent(currentDoctorObj?.name || '')}&fee=${encodeURIComponent(doctorFee)}&patientName=${encodeURIComponent(patientData.fullName)}`;
 

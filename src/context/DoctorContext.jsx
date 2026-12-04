@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { doctorsData } from '../data/doctorsData.js';
 import { getDoctorsList, getDoctorById, bookOpdAppointment } from '../services/doctorService.js';

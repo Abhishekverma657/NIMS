@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { 
   X, Calendar, Clock, User, Phone, MapPin, CheckCircle2, 

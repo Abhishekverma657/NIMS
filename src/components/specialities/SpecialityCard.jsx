@@ -1,5 +1,7 @@
+'use client';
+
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../utils/routerCompat';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, CheckCircle, Users, Bed,

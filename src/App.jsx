@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from './utils/routerCompat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Topbar from './components/common/Topbar';
 import Navbar from './components/common/Navbar';

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -17,7 +19,7 @@ import {
   ShieldCheck,
   Loader2
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../utils/routerCompat';
 import { healthcareSchemes } from '../../data/healthcareSchemesData';
 import './ModernHeroSlider.css';
 
@@ -118,7 +120,7 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
     }
 
     setIsSubmitting(true);
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api.nimshospitals.net/api';
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.nimshospitals.net/api';
     const localFallbackUrl = 'http://localhost:5001/api';
 
     try {

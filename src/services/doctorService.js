@@ -5,9 +5,7 @@ import { isDoctorMatch, getDoctorSlug } from '../utils/doctorSlug.js';
 export { getDoctorSlug, isDoctorMatch };
 
 function getApiCandidates() {
-  const envUrl = (typeof import.meta !== 'undefined' && import.meta?.env)
-    ? import.meta.env.VITE_API_BASE_URL
-    : (typeof process !== 'undefined' ? process.env?.VITE_API_BASE_URL : null);
+  const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   const isLocal = typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
