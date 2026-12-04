@@ -1,22 +1,6 @@
 import Script from 'next/script';
-import { Roboto, Plus_Jakarta_Sans } from 'next/font/google';
 import '../styles/index.css';
 import AppShell from '../components/layout/AppShell';
-
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '700', '900'],
-  style: ['normal', 'italic'],
-  variable: '--font-roboto',
-  display: 'swap',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
 
 export const metadata = {
   metadataBase: new URL('https://www.nimshospitals.in'),
@@ -104,7 +88,15 @@ const hospitalJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${roboto.variable} ${plusJakarta.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400;1,500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>
         <Script id="meta-pixel" strategy="afterInteractive">
           {`
