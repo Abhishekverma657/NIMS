@@ -1,10 +1,13 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 
 const BookingContext = createContext(null);
 
 export function BookingProvider({ children }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingPrefill, setBookingPrefill] = useState(null);
   const [vacanciesOpen, setVacanciesOpen] = useState(false);
@@ -46,7 +49,10 @@ export function BookingProvider({ children }) {
       setBookingPrefill(null);
     }
     setBookingOpen(true);
-  }, [openPackageBooking]);
+    if (pathname !== '/book-appointment') {
+      router.push('/book-appointment');
+    }
+  }, [openPackageBooking, pathname, router]);
 
   const closeBooking = useCallback(() => {
     setBookingOpen(false);

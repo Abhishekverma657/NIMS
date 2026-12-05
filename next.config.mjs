@@ -6,6 +6,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/booking',
+        destination: '/book-appointment',
+        permanent: true,
+      },
+      {
         source: '/careers',
         destination: '/vacancies',
         permanent: true,

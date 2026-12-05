@@ -15,7 +15,8 @@ import {
   Award,
   Calendar,
   Heart,
-  Globe2
+  Globe2,
+  MessageCircle
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -394,9 +395,46 @@ export default function Footer({ onOpenBooking, onOpenVacancies }) {
               <div style={{ display: 'flex', gap: '0.65rem' }}>
                 <PhoneCall size={16} color="#10b981" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>
-                  <a href="tel:7412048766" style={{ color: '#ffffff', fontWeight: 700, textDecoration: 'none' }}>
-                    +91 7412048766
-                  </a>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <a href="tel:7412048766" style={{ color: '#ffffff', fontWeight: 700, textDecoration: 'none' }}>
+                      +91 7412048766
+                    </a>
+                    <a
+                      href="https://wa.me/917412048766?text=Hello%20NIMS%20Hospital%20Jaipur%2C%20I%20would%20like%20to%20enquire%20about%20an%20appointment."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Chat with NIMS Hospital Jaipur on WhatsApp"
+                      title="Chat on WhatsApp"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.28rem',
+                        background: 'rgba(37, 211, 102, 0.16)',
+                        border: '1px solid rgba(37, 211, 102, 0.45)',
+                        color: '#4ade80',
+                        padding: '0.16rem 0.5rem',
+                        borderRadius: '9999px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        textDecoration: 'none',
+                        lineHeight: 1.2,
+                        transition: 'all 0.2s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#25d366';
+                        e.currentTarget.style.borderColor = '#25d366';
+                        e.currentTarget.style.color = '#0f172a';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(37, 211, 102, 0.16)';
+                        e.currentTarget.style.borderColor = 'rgba(37, 211, 102, 0.45)';
+                        e.currentTarget.style.color = '#4ade80';
+                      }}
+                    >
+                      <MessageCircle size={12} />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                   <span style={{ fontSize: '0.78rem', color: '#94a3b8', display: 'block' }}>OPD Appointment Desk (9 AM - 5 PM)</span>
                 </div>
               </div>

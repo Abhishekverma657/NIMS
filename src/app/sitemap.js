@@ -8,6 +8,7 @@ export default function sitemap() {
   const staticPaths = [
     '',
     '/about',
+    '/book-appointment',
     '/founder-and-chancellor',
     '/our-purpose',
     '/specialities',
