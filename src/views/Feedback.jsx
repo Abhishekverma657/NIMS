@@ -72,22 +72,14 @@ function SearchableDoctorDropdown({
   if (isCustom) {
     return (
       <div className="fb-field-group" style={{ marginBottom: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
+        <div className="fb-doc-label-row">
           <label className="fb-field-label" style={{ margin: 0 }}>
             डॉक्टर का नाम (Doctor's Name)<span className="req">*</span>
           </label>
           <button
             type="button"
             onClick={onToggleCustom}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#bd171c',
-              fontSize: '0.82rem',
-              fontWeight: 800,
-              cursor: 'pointer',
-              textDecoration: 'underline'
-            }}
+            className="fb-doc-toggle-btn"
           >
             सूची से डॉक्टर चुनें (Select from list)
           </button>
@@ -109,22 +101,14 @@ function SearchableDoctorDropdown({
 
   return (
     <div className="fb-field-group" style={{ marginBottom: 0 }} ref={dropdownRef}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
+      <div className="fb-doc-label-row">
         <label className="fb-field-label" style={{ margin: 0 }}>
           डॉक्टर का नाम (Doctor's Name)<span className="req">*</span>
         </label>
         <button
           type="button"
           onClick={onToggleCustom}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#bd171c',
-            fontSize: '0.82rem',
-            fontWeight: 800,
-            cursor: 'pointer',
-            textDecoration: 'underline'
-          }}
+          className="fb-doc-toggle-btn"
         >
           अन्य डॉक्टर का नाम लिखें (Type custom name)
         </button>
@@ -138,11 +122,11 @@ function SearchableDoctorDropdown({
           role="button"
           tabIndex={0}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', overflow: 'hidden', flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', overflow: 'hidden', flex: 1, minWidth: 0 }}>
             <Stethoscope size={18} color="#bd171c" style={{ flexShrink: 0 }} />
             {selectedDoctor ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', overflow: 'hidden' }}>
-                <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '0.94rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden', flexWrap: 'wrap', minWidth: 0 }}>
+                <span style={{ fontWeight: 800, color: '#0f172a', fontSize: '0.92rem', wordBreak: 'break-word' }}>
                   {selectedDoctor}
                 </span>
                 {selectedDoctorObj?.dept && (
@@ -152,7 +136,7 @@ function SearchableDoctorDropdown({
                 )}
               </div>
             ) : (
-              <span style={{ color: '#64748b', fontSize: '0.92rem', fontWeight: 600 }}>
+              <span className="fb-custom-select-placeholder">
                 -- डॉक्टर चुनें या खोजें (Click to Select / Search Doctor) --
               </span>
             )}
@@ -815,6 +799,7 @@ export default function Feedback() {
           font-size: 0.76rem;
           color: #64748b;
           margin: 0.15rem 0 0 0;
+          line-height: 1.35;
         }
 
         /* ── FORM INPUTS & LABELS ── */
@@ -889,10 +874,32 @@ export default function Feedback() {
         }
 
         /* ── SEARCHABLE DOCTOR DROPDOWN STYLING ── */
+        .fb-doc-label-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.3rem 0.75rem;
+          margin-bottom: 0.45rem;
+        }
+        .fb-doc-toggle-btn {
+          background: none;
+          border: none;
+          color: #bd171c;
+          font-size: 0.82rem;
+          font-weight: 800;
+          cursor: pointer;
+          text-decoration: underline;
+          padding: 0;
+          text-align: left;
+          line-height: 1.3;
+        }
         .fb-custom-select-trigger {
           width: 100%;
-          height: 44px;
-          padding: 0 0.9rem;
+          min-height: 44px;
+          height: auto;
+          padding: 0.55rem 0.9rem;
+          gap: 0.5rem;
           border: 1.5px solid #cbd5e1;
           border-radius: 0.75rem;
           background: #f8fafc;
@@ -903,6 +910,108 @@ export default function Feedback() {
           transition: all 0.2s ease;
           box-sizing: border-box;
           font-size: 0.85rem;
+        }
+        .fb-custom-select-placeholder {
+          color: #64748b;
+          font-size: 0.9rem;
+          font-weight: 600;
+          line-height: 1.35;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: block;
+        }
+        @media (max-width: 640px) {
+          .fb-card {
+            padding: 1rem 0.95rem;
+          }
+          .fb-card-header {
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+          }
+          .fb-card-title-hi {
+            font-size: 0.96rem;
+            line-height: 1.3;
+          }
+          .fb-card-desc-en {
+            font-size: 0.73rem;
+            line-height: 1.35;
+          }
+          .fb-field-label {
+            font-size: 0.78rem;
+            line-height: 1.35;
+          }
+          .fb-doc-label-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+          }
+          .fb-doc-toggle-btn {
+            font-size: 0.78rem;
+          }
+          .fb-custom-select-trigger {
+            padding: 0.55rem 0.8rem;
+          }
+          .fb-custom-select-placeholder {
+            font-size: 0.8rem;
+          }
+          .fb-dept-selector {
+            gap: 0.5rem;
+          }
+          .fb-dept-btn {
+            font-size: 0.74rem;
+            padding: 0 0.45rem;
+            gap: 0.3rem;
+            height: 42px;
+          }
+          .fb-rating-card {
+            padding: 0.85rem 0.9rem;
+          }
+          .fb-rating-header {
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.55rem;
+          }
+          .fb-rating-title-hi {
+            font-size: 0.84rem;
+            line-height: 1.3;
+          }
+          .fb-rating-title-en {
+            font-size: 0.7rem;
+            line-height: 1.3;
+          }
+          .fb-rating-badge {
+            font-size: 0.63rem;
+            padding: 0.16rem 0.45rem;
+            line-height: 1.2;
+            flex-shrink: 0;
+          }
+          .fb-toggle-card {
+            padding: 0.85rem 0.9rem;
+          }
+          .fb-toggle-title-hi {
+            font-size: 0.85rem;
+            line-height: 1.35;
+          }
+          .fb-toggle-title-en {
+            font-size: 0.72rem;
+            line-height: 1.3;
+          }
+          .fb-toggle-options-grid {
+            gap: 0.5rem;
+          }
+          .fb-pill-btn {
+            height: auto;
+            min-height: 38px;
+            padding: 0.45rem 0.5rem;
+            font-size: 0.76rem;
+            line-height: 1.25;
+            flex-wrap: wrap;
+            text-align: center;
+          }
         }
         .fb-custom-select-trigger:hover {
           background: #ffffff;
@@ -985,6 +1094,8 @@ export default function Feedback() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.25rem 0.5rem;
           padding: 0.35rem 0.95rem;
           background: #f8fafc;
           border-bottom: 1px solid #f1f5f9;
@@ -1051,6 +1162,8 @@ export default function Feedback() {
           display: flex;
           align-items: center;
           justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.35rem 0.5rem;
           padding: 0.55rem 0.95rem;
           background: #f8fafc;
           border-top: 1px solid #f1f5f9;
@@ -1145,6 +1258,7 @@ export default function Feedback() {
           color: #64748b;
           font-weight: 500;
           margin-top: 0.15rem;
+          line-height: 1.3;
         }
         .fb-rating-badge {
           font-size: 0.72rem;
@@ -1202,6 +1316,7 @@ export default function Feedback() {
           color: #64748b;
           font-weight: 500;
           margin-top: 0.15rem;
+          line-height: 1.3;
         }
         .fb-toggle-options-grid {
           display: grid;
