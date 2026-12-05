@@ -5,7 +5,7 @@ import {
   Star, CheckCircle2, AlertCircle, Stethoscope, User,
   Calendar, Building2, Send, Check, ShieldCheck, Clock,
   Award, MessageSquare, Phone, Heart, Sparkles, RefreshCw,
-  Search, ChevronDown, X
+  Search, ChevronDown, X, Hash
 } from 'lucide-react';
 import { useDoctors } from '../context/DoctorContext';
 import { doctorsData } from '../data/doctorsData.js';
@@ -406,6 +406,7 @@ export default function Feedback() {
 
   // Basic Details - Empty by default
   const [patientName, setPatientName] = useState('');
+  const [registrationNumber, setRegistrationNumber] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [department, setDepartment] = useState('');
@@ -520,6 +521,12 @@ export default function Feedback() {
       return;
     }
 
+    if (!registrationNumber.trim()) {
+      setErrorMessage('कृपया मरीज़ का रजिस्ट्रेशन नंबर दर्ज करें (Please enter patient registration number).');
+      window.scrollTo({ top: 250, behavior: 'smooth' });
+      return;
+    }
+
     if (!doctorName.trim()) {
       setErrorMessage('कृपया संबंधित डॉक्टर का नाम चुनें या लिखें (Please select or enter doctor name).');
       window.scrollTo({ top: 250, behavior: 'smooth' });
@@ -567,6 +574,7 @@ export default function Feedback() {
 
     const payload = {
       patientName: patientName.trim(),
+      registrationNumber: registrationNumber.trim(),
       patientPhone: patientPhone.trim(),
       date,
       department,
@@ -619,6 +627,7 @@ export default function Feedback() {
   const handleReset = () => {
     setSubmittedFeedback(null);
     setPatientName('');
+    setRegistrationNumber('');
     setPatientPhone('');
     setDepartment('');
     setDoctorName('');
@@ -1509,6 +1518,26 @@ export default function Feedback() {
                   </div>
                 </div>
 
+                {/* Registration Number */}
+                <div className="fb-field-group">
+                  <label className="fb-field-label">
+                    रजिस्ट्रेशन नंबर (Registration Number)<span className="req">*</span>
+                  </label>
+                  <div className="fb-input-wrapper">
+                    <Hash size={16} className="fb-input-icon" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="उदा. NIMS-123456 / UHID"
+                      value={registrationNumber}
+                      onChange={(e) => setRegistrationNumber(e.target.value)}
+                      className="fb-input"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="fb-grid-2">
                 {/* Patient Mobile */}
                 <div className="fb-field-group">
                   <label className="fb-field-label">
@@ -1531,9 +1560,7 @@ export default function Feedback() {
                     />
                   </div>
                 </div>
-              </div>
 
-              <div className="fb-grid-2">
                 {/* Date */}
                 <div className="fb-field-group">
                   <label className="fb-field-label">
@@ -1550,30 +1577,30 @@ export default function Feedback() {
                     />
                   </div>
                 </div>
+              </div>
 
-                {/* Department */}
-                <div className="fb-field-group">
-                  <label className="fb-field-label">
-                    विभाग (Department: OPD / IPD)<span className="req">*</span>
-                  </label>
-                  <div className="fb-dept-selector">
-                    <button
-                      type="button"
-                      onClick={() => setDepartment(department === 'OPD' ? '' : 'OPD')}
-                      className={`fb-dept-btn ${department === 'OPD' ? 'active' : ''}`}
-                    >
-                      <Building2 size={16} />
-                      <span>OPD (ओपीडी - बाह्य रोगी)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDepartment(department === 'IPD' ? '' : 'IPD')}
-                      className={`fb-dept-btn ${department === 'IPD' ? 'active' : ''}`}
-                    >
-                      <Building2 size={16} />
-                      <span>IPD (आईपीडी - भर्ती रोगी)</span>
-                    </button>
-                  </div>
+              {/* Department */}
+              <div className="fb-field-group">
+                <label className="fb-field-label">
+                  विभाग (Department: OPD / IPD)<span className="req">*</span>
+                </label>
+                <div className="fb-dept-selector">
+                  <button
+                    type="button"
+                    onClick={() => setDepartment(department === 'OPD' ? '' : 'OPD')}
+                    className={`fb-dept-btn ${department === 'OPD' ? 'active' : ''}`}
+                  >
+                    <Building2 size={16} />
+                    <span>OPD (ओपीडी - बाह्य रोगी)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDepartment(department === 'IPD' ? '' : 'IPD')}
+                    className={`fb-dept-btn ${department === 'IPD' ? 'active' : ''}`}
+                  >
+                    <Building2 size={16} />
+                    <span>IPD (आईपीडी - भर्ती रोगी)</span>
+                  </button>
                 </div>
               </div>
 
