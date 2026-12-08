@@ -10,11 +10,11 @@ function getApiCandidates() {
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   const candidates = [];
-  if (isLocal) {
-    candidates.push('http://localhost:5001/api');
-  }
-  if (envUrl && !candidates.includes(envUrl)) {
+  if (envUrl) {
     candidates.push(envUrl);
+  }
+  if (isLocal && !candidates.includes('http://localhost:5001/api')) {
+    candidates.push('http://localhost:5001/api');
   }
   if (!candidates.includes('https://api.nimshospitals.net/api')) {
     candidates.push('https://api.nimshospitals.net/api');
@@ -114,6 +114,10 @@ export function mapDepartmentToSpecialityId(dept = '') {
   return 'general-medicine';
 }
 
+function asStr(val) {
+  return typeof val === 'string' ? val.trim() : '';
+}
+
 /**
  * Normalizes a doctor from Backend API (/api/doctors) to match website's doctor shape.
  * Backend API is the single source of truth — never overrides DB fields with static doctorsData.
@@ -122,33 +126,36 @@ export function normalizeApiDoctor(apiDoc) {
   if (!apiDoc) return null;
 
   const rawName = (
-    (typeof apiDoc.userId === 'object' && apiDoc.userId?.name) ||
-    apiDoc.name ||
+    (typeof apiDoc.userId === 'object' && asStr(apiDoc.userId?.name)) ||
+    asStr(apiDoc.name) ||
     'Doctor'
-  ).trim();
+  );
 
-  const department = (apiDoc.department || apiDoc.dept || '').trim();
-  const specialityId = apiDoc.specialityId || (department ? mapDepartmentToSpecialityId(department) : '');
-  const doctorId = apiDoc.doctorId || `DR-${apiDoc._id?.slice(-4) || 'GEN'}`;
-  const id = apiDoc.id || doctorId;
+  const department = asStr(apiDoc.department) || asStr(apiDoc.dept);
+  const specialityId = asStr(apiDoc.specialityId) || (department ? mapDepartmentToSpecialityId(department) : '');
+  const doctorId = asStr(apiDoc.doctorId) || `DR-${String(apiDoc._id || '').slice(-4) || 'GEN'}`;
+  const id = asStr(apiDoc.id) || doctorId;
 
   // Parse specialization / expertise (only real data)
   let expertiseList = Array.isArray(apiDoc.expertise) ? apiDoc.expertise : [];
-  if (apiDoc.specialization || apiDoc.spec) {
-    const fromApi = (apiDoc.specialization || apiDoc.spec).split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  const rawSpec = apiDoc.specialization || apiDoc.spec;
+  if (Array.isArray(rawSpec) && rawSpec.length > 0) {
+    expertiseList = rawSpec.map(asStr).filter(Boolean);
+  } else if (typeof rawSpec === 'string' && rawSpec.trim()) {
+    const fromApi = rawSpec.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
     if (fromApi.length > 0) expertiseList = fromApi;
   }
 
   // Parse highlights (ONLY real data from database)
   let highlightsList = [];
   if (Array.isArray(apiDoc.highlights) && apiDoc.highlights.length > 0) {
-    highlightsList = apiDoc.highlights.filter(h => h && h.trim());
+    highlightsList = apiDoc.highlights.map(asStr).filter(Boolean);
   } else if (Array.isArray(apiDoc.bulletPoints) && apiDoc.bulletPoints.length > 0) {
-    highlightsList = apiDoc.bulletPoints.filter(h => h && h.trim());
+    highlightsList = apiDoc.bulletPoints.map(asStr).filter(Boolean);
   }
 
   // Qualifications (ONLY real education from database)
-  const qualification = (apiDoc.education || apiDoc.qualification || '').trim();
+  const qualification = asStr(apiDoc.education) || asStr(apiDoc.qualification);
   let detailedQualifications = Array.isArray(apiDoc.detailedQualifications) ? apiDoc.detailedQualifications : [];
   if (detailedQualifications.length === 0 && qualification) {
     const degrees = qualification.split(/[|;,/]+/).map(s => s.trim()).filter(Boolean);
@@ -160,9 +167,11 @@ export function normalizeApiDoctor(apiDoc) {
   }
 
   // Experience (ONLY real experience from database)
-  let experience = (apiDoc.experience || '').trim();
+  let experience = typeof apiDoc.experience === 'number'
+    ? `${apiDoc.experience}+ Years Experience`
+    : asStr(apiDoc.experience);
   if (!experience) {
-    const bioText = (apiDoc.shortBio || apiDoc.longBio || apiDoc.shortDescription || apiDoc.longDescription || '').trim();
+    const bioText = asStr(apiDoc.shortBio) || asStr(apiDoc.longBio) || asStr(apiDoc.shortDescription) || asStr(apiDoc.longDescription);
     if (bioText) {
       const expMatch = bioText.match(/(\d+\+?\s*Years?(?:\s+of)?(?:\s+Clinical)?(?:\s+Experience)?)/i);
       if (expMatch) {
@@ -173,11 +182,11 @@ export function normalizeApiDoctor(apiDoc) {
 
   // Photo (ensure dummy stock photos are never used as fallbacks)
   const candidateImage = (
-    (typeof apiDoc.userId === 'object' && apiDoc.userId?.avatar) ||
-    apiDoc.image ||
-    apiDoc.avatar ||
+    (typeof apiDoc.userId === 'object' && asStr(apiDoc.userId?.avatar)) ||
+    asStr(apiDoc.image) ||
+    asStr(apiDoc.avatar) ||
     ''
-  ).trim();
+  );
   const isDummyImage = !candidateImage || 
     candidateImage.includes('unsplash') || 
     candidateImage.includes('male-doc') || 
@@ -185,13 +194,13 @@ export function normalizeApiDoctor(apiDoc) {
   const image = isDummyImage ? DEFAULT_AVATAR : candidateImage;
 
   // Real OPD hours and room locations
-  const opdSchedule = (apiDoc.opdOfflineHours || apiDoc.opdOffline || apiDoc.opdSchedule || '').trim();
-  const roomNo = (apiDoc.room || apiDoc.sittingLocation || apiDoc.roomNo || '').trim();
-  const block = (apiDoc.block || '').trim();
-  const floor = (apiDoc.floor || '').trim();
+  const opdSchedule = asStr(apiDoc.opdOfflineHours) || asStr(apiDoc.opdOffline) || asStr(apiDoc.opdSchedule);
+  const roomNo = asStr(apiDoc.room) || asStr(apiDoc.sittingLocation) || asStr(apiDoc.roomNo);
+  const block = asStr(apiDoc.block);
+  const floor = asStr(apiDoc.floor);
 
   // About bio (only real bio entered by admin)
-  const about = (apiDoc.longBio || apiDoc.shortBio || apiDoc.longDescription || apiDoc.shortDescription || apiDoc.about || '').trim();
+  const about = asStr(apiDoc.longBio) || asStr(apiDoc.shortBio) || asStr(apiDoc.longDescription) || asStr(apiDoc.shortDescription) || asStr(apiDoc.about);
 
   const detailedExperience = Array.isArray(apiDoc.detailedExperience) ? apiDoc.detailedExperience : [];
 
@@ -201,12 +210,14 @@ export function normalizeApiDoctor(apiDoc) {
         ? apiDoc.languages.split(/[,;]+/).map(s => s.trim()).filter(Boolean)
         : ['English', 'Hindi']);
 
+  const designation = asStr(apiDoc.designation) || asStr(apiDoc.title);
+
   return {
     _id: apiDoc._id,
     id: id,
     doctorId: doctorId,
     name: rawName,
-    title: (apiDoc.designation || apiDoc.title || '').trim(),
+    title: designation,
     department: department,
     specialityId: specialityId,
     qualification: qualification,
@@ -214,12 +225,12 @@ export function normalizeApiDoctor(apiDoc) {
     experience: experience,
     opdSchedule: opdSchedule,
     roomNo: roomNo,
-    room: apiDoc.room || roomNo,
+    room: asStr(apiDoc.room) || roomNo,
     block: block,
     floor: floor,
     image: image,
     fee: apiDoc.fee ?? null,
-    featured: apiDoc.featured ?? (apiDoc.designation?.toLowerCase().includes('hod') || false),
+    featured: apiDoc.featured ?? designation.toLowerCase().includes('hod'),
     isOpdAvailable: apiDoc.liveStatus ? (apiDoc.liveStatus !== 'Off Duty' && apiDoc.liveStatus !== 'On Leave') : (apiDoc.isOpdAvailable !== false),
     about: about,
     expertise: expertiseList,
@@ -227,11 +238,11 @@ export function normalizeApiDoctor(apiDoc) {
     detailedQualifications: detailedQualifications,
     detailedExperience: detailedExperience,
     languages: languages,
-    heroQualification: apiDoc.heroQualification || qualification,
-    heroDesignation: apiDoc.heroDesignation || apiDoc.designation || '',
-    heroDepartment: apiDoc.heroDepartment || department,
-    weeklySchedule: apiDoc.weeklySchedule || [],
-    opdOnlineHours: apiDoc.opdOnlineHours || '',
+    heroQualification: asStr(apiDoc.heroQualification) || qualification,
+    heroDesignation: asStr(apiDoc.heroDesignation) || designation,
+    heroDepartment: asStr(apiDoc.heroDepartment) || department,
+    weeklySchedule: Array.isArray(apiDoc.weeklySchedule) ? apiDoc.weeklySchedule : [],
+    opdOnlineHours: asStr(apiDoc.opdOnlineHours),
     liveStatus: apiDoc.liveStatus || '',
     sittingLocation: apiDoc.sittingLocation || roomNo,
     specialization: apiDoc.specialization || apiDoc.spec || '',

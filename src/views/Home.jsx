@@ -104,11 +104,12 @@ import { videoReviewsData } from '../data/videoReviewsData';
 import { writtenTestimonialsData } from '../data/writtenTestimonialsData';
 import ModernHeroSlider from '../components/home/ModernHeroSlider';
 
-export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBooking: propOpenPackageBooking }) {
+export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBooking: propOpenPackageBooking, initialDoctors = [] }) {
   const { openBooking: ctxOpenBooking, openPackageBooking: ctxOpenPackageBooking } = useBooking();
   const onOpenBooking = propOpenBooking || ctxOpenBooking;
   const onOpenPackageBooking = propOpenPackageBooking || ctxOpenPackageBooking;
-  const { doctors } = useDoctors();
+  const { doctors: ctxDoctors, loading: doctorsLoading } = useDoctors();
+  const doctors = ctxDoctors.length > 0 ? ctxDoctors : initialDoctors;
   const [activeTab, setActiveTab] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [reviewFilter, setReviewFilter] = useState('all');
@@ -936,6 +937,14 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
 
           {/* 2-Columns Grid */}
           {(() => {
+            if (doctorsLoading && doctors.length === 0) {
+              return (
+                <div style={{ textAlign: 'center', padding: '3rem 1.5rem', color: '#64748b', fontWeight: 600 }}>
+                  Loading Doctors...
+                </div>
+              );
+            }
+
             const list = doctors.filter(d => {
               if (d.isOpdAvailable === false) return false;
               return matchDoctorToDept(d, doctorDeptFilter);

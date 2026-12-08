@@ -1,4 +1,5 @@
 import Home from '../views/Home';
+import { getDoctorsList } from '../services/doctorService';
 
 export const metadata = {
   title: 'NIMS Hospital Jaipur | 2,400-Bed Super-Speciality Hospital',
@@ -6,6 +7,7 @@ export const metadata = {
   alternates: { canonical: '/' },
 };
 
-export default function Page() {
-  return <Home />;
+export default async function Page() {
+  const initialDoctors = await getDoctorsList();
+  return <Home initialDoctors={initialDoctors} />;
 }
