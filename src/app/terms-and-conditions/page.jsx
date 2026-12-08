@@ -1,11 +1,16 @@
 import PrivacyPolicy from '../../views/PrivacyPolicy';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Terms & Conditions | NIMS Hospital Jaipur',
-  description: 'Read the terms and conditions governing NIMS Hospital Jaipur online services and bookings.',
-  alternates: { canonical: '/terms-and-conditions' },
-};
+const seo = MAIN_SEO['/terms-and-conditions'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <PrivacyPolicy initialTab="terms" />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <PrivacyPolicy initialTab="terms" />
+    </>
+  );
 }

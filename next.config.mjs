@@ -60,6 +60,50 @@ const nextConfig = {
         destination: '/feedback',
         permanent: true,
       },
+      // Non-www -> www canonical host redirect
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'nimshospitals.in' }],
+        destination: 'https://www.nimshospitals.in/:path*',
+        permanent: true,
+      },
+      // Speciality slug fixes
+      {
+        source: '/specialities/oncology',
+        destination: '/specialities/medical-oncology',
+        permanent: true,
+      },
+      {
+        source: '/specialities/gynaecology',
+        destination: '/specialities/obstetrics-gynaecology',
+        permanent: true,
+      },
+      // Doctor spelling & duplicate slug redirects
+      {
+        source: '/doctor/dr-nidhi',
+        destination: '/doctor/dr-nidhi-chaturvedi',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-r-k-jenew',
+        destination: '/doctor/dr-r-k-jenaw',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-r-k-jenaw-r-k-mathur',
+        destination: '/doctor/dr-r-k-jenaw',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-man-praksh-sharma',
+        destination: '/doctor/dr-man-prakash-sharma',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-vandhana-mayaur',
+        destination: '/doctor/dr-vandana-mahaur',
+        permanent: true,
+      },
     ];
   },
 };

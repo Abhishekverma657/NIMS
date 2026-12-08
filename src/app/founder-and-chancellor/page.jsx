@@ -1,11 +1,16 @@
 import About from '../../views/About';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Founder & Chancellor | Prof. (Dr.) Balvir S. Tomar | NIMS Hospital',
-  description: 'Meet Prof. (Dr.) Balvir S. Tomar, Founder & Chancellor of Nims University Rajasthan & NIMS Hospital Jaipur.',
-  alternates: { canonical: '/founder-and-chancellor' },
-};
+const seo = MAIN_SEO['/founder-and-chancellor'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <About initialTab="founder" />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <About initialTab="founder" />
+    </>
+  );
 }

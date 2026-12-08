@@ -1,6 +1,8 @@
 import Script from 'next/script';
 import '../styles/index.css';
 import AppShell from '../components/layout/AppShell';
+import JsonLd from '../components/seo/JsonLd';
+import { ROOT_HOSPITAL_JSONLD } from '../data/seoData';
 
 export const metadata = {
   metadataBase: new URL('https://www.nimshospitals.in'),
@@ -121,10 +123,7 @@ export default function RootLayout({ children }) {
             alt=""
           />
         </noscript>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(hospitalJsonLd) }}
-        />
+        <JsonLd data={ROOT_HOSPITAL_JSONLD} />
         <AppShell>{children}</AppShell>
       </body>
     </html>

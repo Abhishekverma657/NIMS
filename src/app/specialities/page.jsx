@@ -1,11 +1,16 @@
 import Specialities from '../../views/Specialities';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: '40+ Super Specialities & Departments | NIMS Hospital Jaipur',
-  description: 'Explore 40+ super-speciality departments at NIMS Hospital Jaipur including Cardiology, Neurology, Oncology, Orthopaedics, and Organ Transplant.',
-  alternates: { canonical: '/specialities' },
-};
+const seo = MAIN_SEO['/specialities'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <Specialities />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <Specialities />
+    </>
+  );
 }

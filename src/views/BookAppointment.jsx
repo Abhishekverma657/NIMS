@@ -74,7 +74,7 @@ export default function BookAppointment() {
               lineHeight: 1.6,
             }}
           >
-            Consult 500+ super-specialists across 40+ departments at NIMS Hospital Jaipur.
+            Consult 500+ super-specialists across 30+ departments at NIMS Hospital Jaipur.
             Select your department, preferred doctor, and time slot in seconds.
           </p>
 

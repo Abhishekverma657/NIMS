@@ -13,6 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import { useDoctors } from '../context/DoctorContext';
 import { getDoctorSlug } from '../utils/doctorSlug';
+import PageFaqSection from '../components/seo/PageFaqSection';
 
 export default function DoctorProfile({ onOpenBooking: propOpenBooking, initialDoctor = null }) {
   const { openBooking: ctxOpenBooking } = useBooking();
@@ -983,6 +984,14 @@ export default function DoctorProfile({ onOpenBooking: propOpenBooking, initialD
 
         </div>
       </div>
+
+      {doctor?.faqs?.length > 0 && (
+        <PageFaqSection
+          faqs={doctor.faqs}
+          title={`${doctor.name} — Frequently Asked Questions`}
+          subtitle="OPD timings, consultation details, and appointment information."
+        />
+      )}
 
       {/* =========================================================================
           MOBILE FLOATING STICKY ACTION BAR

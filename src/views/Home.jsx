@@ -92,6 +92,8 @@ function GooglePlayBadge({ style = {} }) {
 import { specialitiesData } from '../data/specialitiesData';
 import './SpecialitiesSection.css';
 import { useDoctors } from '../context/DoctorContext';
+import PageFaqSection from '../components/seo/PageFaqSection';
+import { MAIN_SEO } from '../data/seoData';
 import { packagesData } from '../data/packagesData';
 import SpecialityCard from '../components/specialities/SpecialityCard';
 import DoctorCard from '../components/doctors/DoctorCard';
@@ -376,7 +378,7 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
       podBg: 'rgba(189, 23, 28, 0.12)'
     },
     {
-      target: 40,
+      target: 30,
       suffix: '+',
       label: 'Super Specialities',
       sub: "Comprehensive clinical care departments",
@@ -1173,6 +1175,9 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
           </div>
         </div>
       </section>
+
+      {/* FREQUENTLY ASKED QUESTIONS */}
+      <PageFaqSection faqs={MAIN_SEO['/']?.faqs} />
 
       {/* NIMS TATKAAL SEVA & EMERGENCY APP DOWNLOAD BANNER */}
       <section style={{

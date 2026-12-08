@@ -1,38 +1,39 @@
 import { specialitiesData } from '../data/specialitiesData';
-import { doctorsData } from '../data/doctorsData';
+import { getDoctorsList } from '../services/doctorService';
 import { getDoctorSlug } from '../utils/doctorSlug';
 
 const BASE_URL = 'https://www.nimshospitals.in';
 
-export default function sitemap() {
-  const staticPaths = [
-    '',
-    '/about',
-    '/book-appointment',
-    '/founder-and-chancellor',
-    '/our-purpose',
-    '/specialities',
-    '/health-packages',
-    '/photo-gallery',
-    '/loyalty-card',
-    '/patient-portal',
-    '/vacancies',
-    '/contact-us',
-    '/reviews',
-    '/feedback',
-    '/privacy-policy',
-    '/terms-and-conditions',
-    '/disclaimer',
-    '/tatkaal-booking',
-    '/help',
-    '/medical-tourism',
-  ];
+export const revalidate = 3600;
 
-  const staticEntries = staticPaths.map((path) => ({
+const MAIN_PAGES = [
+  '/',
+  '/about',
+  '/founder-and-chancellor',
+  '/our-purpose',
+  '/specialities',
+  '/health-packages',
+  '/medical-tourism',
+  '/photo-gallery',
+  '/loyalty-card',
+  '/contact-us',
+  '/reviews',
+  '/vacancies',
+  '/tatkaal-booking',
+  '/help',
+  '/privacy-policy',
+  '/terms-and-conditions',
+  '/disclaimer',
+];
+
+export default async function sitemap() {
+  const doctors = await getDoctorsList();
+
+  const mainEntries = MAIN_PAGES.map((path) => ({
     url: `${BASE_URL}${path}`,
     lastModified: new Date(),
-    changeFrequency: path === '' ? 'daily' : 'weekly',
-    priority: path === '' ? 1.0 : 0.8,
+    changeFrequency: path === '/' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1.0 : 0.8,
   }));
 
   const specialityEntries = specialitiesData.map((s) => ({
@@ -42,12 +43,21 @@ export default function sitemap() {
     priority: 0.85,
   }));
 
-  const doctorEntries = doctorsData.map((d) => ({
-    url: `${BASE_URL}/doctor/${getDoctorSlug(d)}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: 0.75,
-  }));
+  const doctorEntries = (Array.isArray(doctors) ? doctors : [])
+    .filter((d) => d && (d.name || d.id))
+    .map((d) => ({
+      url: `${BASE_URL}/doctor/${getDoctorSlug(d)}`,
+      lastModified: d.rawBackendData?.updatedAt
+        ? new Date(d.rawBackendData.updatedAt)
+        : new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.75,
+    }));
 
-  return [...staticEntries, ...specialityEntries, ...doctorEntries];
+  const seen = new Set();
+  return [...mainEntries, ...specialityEntries, ...doctorEntries].filter((entry) => {
+    if (seen.has(entry.url)) return false;
+    seen.add(entry.url);
+    return true;
+  });
 }

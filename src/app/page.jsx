@@ -1,13 +1,18 @@
 import Home from '../views/Home';
 import { getDoctorsList } from '../services/doctorService';
+import JsonLd from '../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../data/seoData';
 
-export const metadata = {
-  title: 'NIMS Hospital Jaipur | 2,400-Bed Super-Speciality Hospital',
-  description: "NIMS Hospital Jaipur - One of India's largest 2,400-bed super-speciality hospitals with NABH accreditation, 500+ specialists and 24x7 emergency care on NH-11C, Jaipur.",
-  alternates: { canonical: '/' },
-};
+const seo = MAIN_SEO['/'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default async function Page() {
   const initialDoctors = await getDoctorsList();
-  return <Home initialDoctors={initialDoctors} />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <Home initialDoctors={initialDoctors} />
+    </>
+  );
 }

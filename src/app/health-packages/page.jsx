@@ -1,11 +1,18 @@
 import HealthPackages from '../../views/HealthPackages';
+import JsonLd from '../../components/seo/JsonLd';
+import PageFaqSection from '../../components/seo/PageFaqSection';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Preventive Health Checkup Packages | NIMS Hospital Jaipur',
-  description: 'Book affordable full-body health checkup packages, cardiac screening, and diagnostic tests at NIMS Hospital Jaipur.',
-  alternates: { canonical: '/health-packages' },
-};
+const seo = MAIN_SEO['/health-packages'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <HealthPackages />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <HealthPackages />
+      <PageFaqSection faqs={seo.faqs} />
+    </>
+  );
 }

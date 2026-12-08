@@ -1,11 +1,16 @@
 import PhotoGallery from '../../views/PhotoGallery';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Campus & Hospital Photo Gallery | NIMS Hospital Jaipur',
-  description: "View photos of NIMS Hospital Jaipur's 2,400-bed campus, modular OTs, ICUs, and patient care facilities.",
-  alternates: { canonical: '/photo-gallery' },
-};
+const seo = MAIN_SEO['/photo-gallery'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <PhotoGallery />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <PhotoGallery />
+    </>
+  );
 }

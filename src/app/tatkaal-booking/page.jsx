@@ -1,11 +1,18 @@
 import TatkaalBooking from '../../views/TatkaalBooking';
+import JsonLd from '../../components/seo/JsonLd';
+import PageFaqSection from '../../components/seo/PageFaqSection';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'NIMS Tatkaal Seva | Instant ICU Bed & Ambulance Booking',
-  description: 'Book ICU beds, emergency ambulances, and urgent care online with NIMS Tatkaal Seva.',
-  alternates: { canonical: '/tatkaal-booking' },
-};
+const seo = MAIN_SEO['/tatkaal-booking'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <TatkaalBooking />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <TatkaalBooking />
+      <PageFaqSection faqs={seo.faqs} />
+    </>
+  );
 }

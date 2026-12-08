@@ -1,11 +1,16 @@
 import Vacancies from '../../views/Vacancies';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Careers & Medical Vacancies | NIMS Hospital Jaipur',
-  description: 'Explore doctor, nursing, paramedical, and administrative job openings at NIMS Hospital Jaipur.',
-  alternates: { canonical: '/vacancies' },
-};
+const seo = MAIN_SEO['/vacancies'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <Vacancies />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <Vacancies />
+    </>
+  );
 }

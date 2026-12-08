@@ -1,11 +1,16 @@
 import PrivacyPolicy from '../../views/PrivacyPolicy';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Medical & Legal Disclaimer | NIMS Hospital Jaipur',
-  description: 'Read the official medical and legal disclaimer for NIMS Hospital Jaipur.',
-  alternates: { canonical: '/disclaimer' },
-};
+const seo = MAIN_SEO['/disclaimer'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <PrivacyPolicy initialTab="disclaimer" />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <PrivacyPolicy initialTab="disclaimer" />
+    </>
+  );
 }

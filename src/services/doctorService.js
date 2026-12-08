@@ -252,6 +252,14 @@ export function normalizeApiDoctor(apiDoc) {
     socialLinks: apiDoc.socialLinks || null,
     phone: apiDoc.phone || (typeof apiDoc.userId === 'object' && apiDoc.userId?.phone) || '',
     email: apiDoc.email || (typeof apiDoc.userId === 'object' && apiDoc.userId?.email) || '',
+    metaTitle: asStr(apiDoc.metaTitle),
+    metaDescription: asStr(apiDoc.metaDescription),
+    h1: asStr(apiDoc.h1),
+    faqs: Array.isArray(apiDoc.faqs)
+      ? apiDoc.faqs
+          .filter((f) => f && asStr(f.question) && asStr(f.answer))
+          .map((f) => ({ question: asStr(f.question), answer: asStr(f.answer) }))
+      : [],
     rawBackendData: apiDoc
   };
 }

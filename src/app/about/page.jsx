@@ -1,11 +1,16 @@
 import About from '../../views/About';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'About NIMS Hospital Jaipur | Heritage, Leadership & NABH Care',
-  description: 'Learn about NIMS Hospital Jaipur, our 2,400-bed super-speciality campus, leadership, and commitment to accessible quaternary healthcare.',
-  alternates: { canonical: '/about' },
-};
+const seo = MAIN_SEO['/about'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <About />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <About />
+    </>
+  );
 }

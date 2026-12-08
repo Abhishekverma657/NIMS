@@ -1,11 +1,16 @@
 import PatientPortal from '../../views/PatientPortal';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Patient Portal & Reports | NIMS Hospital Jaipur',
-  description: 'Access your OPD appointments, lab reports, and patient services online at NIMS Hospital Jaipur.',
-  alternates: { canonical: '/patient-portal' },
-};
+const seo = MAIN_SEO['/patient-portal'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <PatientPortal />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <PatientPortal />
+    </>
+  );
 }

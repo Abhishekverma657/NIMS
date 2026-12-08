@@ -307,7 +307,7 @@ export default function Vacancies() {
                   <HeartPulse size={24} color="var(--nims-orange)" />
                 </div>
                 <h4>High-Volume Clinical Exposure</h4>
-                <p>2,400 beds and 40+ super-speciality departments provide unprecedented surgical and clinical learning opportunities every single day.</p>
+                <p>2,400 beds and 30+ super-speciality departments provide unprecedented surgical and clinical learning opportunities every single day.</p>
               </div>
             </MotionItem>
 

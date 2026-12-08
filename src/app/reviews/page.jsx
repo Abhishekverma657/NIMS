@@ -1,11 +1,16 @@
 import Reviews from '../../views/Reviews';
+import JsonLd from '../../components/seo/JsonLd';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Patient Reviews & Testimonials | NIMS Hospital Jaipur',
-  description: 'Read verified patient stories, recovery journeys, and reviews of NIMS Hospital Jaipur.',
-  alternates: { canonical: '/reviews' },
-};
+const seo = MAIN_SEO['/reviews'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <Reviews />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <Reviews />
+    </>
+  );
 }

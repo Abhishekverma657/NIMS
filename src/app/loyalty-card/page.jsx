@@ -1,11 +1,18 @@
 import LoyaltyCard from '../../views/LoyaltyCard';
+import JsonLd from '../../components/seo/JsonLd';
+import PageFaqSection from '../../components/seo/PageFaqSection';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'Cashless Schemes & Loyalty Card | NIMS Hospital Jaipur',
-  description: 'Check empanelled cashless insurance TPAs, RGHS, Maa Yojana, PM-JAY, ESIC, ECHS, and NIMS Loyalty Card benefits.',
-  alternates: { canonical: '/loyalty-card' },
-};
+const seo = MAIN_SEO['/loyalty-card'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <LoyaltyCard />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <LoyaltyCard />
+      <PageFaqSection faqs={seo.faqs} />
+    </>
+  );
 }

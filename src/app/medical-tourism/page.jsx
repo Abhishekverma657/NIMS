@@ -1,11 +1,18 @@
 import MedicalTourism from '../../views/MedicalTourism';
+import JsonLd from '../../components/seo/JsonLd';
+import PageFaqSection from '../../components/seo/PageFaqSection';
+import { MAIN_SEO, buildMetadataFromSeo } from '../../data/seoData';
 
-export const metadata = {
-  title: 'International Patient Care & Medical Tourism | NIMS Hospital Jaipur',
-  description: 'World-class affordable tertiary & quaternary care in India for international patients at NIMS Hospital Jaipur.',
-  alternates: { canonical: '/medical-tourism' },
-};
+const seo = MAIN_SEO['/medical-tourism'];
+export const metadata = buildMetadataFromSeo(seo);
 
 export default function Page() {
-  return <MedicalTourism />;
+  return (
+    <>
+      <JsonLd data={seo.pageJsonLd} />
+      <JsonLd data={seo.faqJsonLd} />
+      <MedicalTourism />
+      <PageFaqSection faqs={seo.faqs} />
+    </>
+  );
 }
