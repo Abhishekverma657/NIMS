@@ -1,4 +1,3 @@
-import { doctorsData } from '../data/doctorsData.js';
 import { specialitiesData } from '../data/specialitiesData.js';
 import { isDoctorMatch, getDoctorSlug } from '../utils/doctorSlug.js';
 
@@ -6,7 +5,8 @@ export { getDoctorSlug, isDoctorMatch };
 
 function getApiCandidates() {
   const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  const isLocal = typeof window !== 'undefined' &&
+  const isBrowser = typeof window !== 'undefined';
+  const isLocal = isBrowser &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   const candidates = [];
@@ -19,7 +19,8 @@ function getApiCandidates() {
   if (!candidates.includes('https://api.nimshospitals.net/api')) {
     candidates.push('https://api.nimshospitals.net/api');
   }
-  if (!candidates.includes('http://localhost:5001/api')) {
+  // Never try localhost from a non-local browser (avoids mixed-content errors & timeout delays)
+  if (!isBrowser && !candidates.includes('http://localhost:5001/api')) {
     candidates.push('http://localhost:5001/api');
   }
   return candidates;
@@ -27,10 +28,20 @@ function getApiCandidates() {
 
 let activeBaseUrl = null;
 
+function buildFetchOptions(options = {}) {
+  const nextOptions = typeof window === 'undefined' && !options.cache && !options.next
+    ? { next: { revalidate: 60 } }
+    : {};
+  const signal = options.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined);
+  return { ...nextOptions, ...options, ...(signal ? { signal } : {}) };
+}
+
 export async function tryFetchWithFallback(path, options = {}) {
+  const fetchOptions = buildFetchOptions(options);
+
   if (activeBaseUrl) {
     try {
-      const res = await fetch(`${activeBaseUrl}${path}`, options);
+      const res = await fetch(`${activeBaseUrl}${path}`, fetchOptions);
       if (res.ok) return res;
     } catch (e) {
       // If cached URL failed, try other candidates
@@ -41,7 +52,7 @@ export async function tryFetchWithFallback(path, options = {}) {
   const candidates = getApiCandidates();
   for (const base of candidates) {
     try {
-      const res = await fetch(`${base}${path}`, options);
+      const res = await fetch(`${base}${path}`, fetchOptions);
       if (res.ok) {
         activeBaseUrl = base;
         return res;
@@ -104,7 +115,8 @@ export function mapDepartmentToSpecialityId(dept = '') {
 }
 
 /**
- * Normalizes a doctor from Backend API (/api/doctors) to match website's doctor shape
+ * Normalizes a doctor from Backend API (/api/doctors) to match website's doctor shape.
+ * Backend API is the single source of truth — never overrides DB fields with static doctorsData.
  */
 export function normalizeApiDoctor(apiDoc) {
   if (!apiDoc) return null;
@@ -114,43 +126,31 @@ export function normalizeApiDoctor(apiDoc) {
     apiDoc.name ||
     'Doctor'
   ).trim();
-  const cleanNameLower = rawName.toLowerCase().replace(/^(dr\.|dr|prof\.|prof|\(dr\.\))\s*/i, '').trim();
 
-  // Check if we have a rich curated entry in static doctorsData for this doctor
-  const curated = doctorsData.find(d => {
-    if (apiDoc.doctorId && (d.id === apiDoc.doctorId || d.aliases?.includes(apiDoc.doctorId))) return true;
-    if (apiDoc._id && d.aliases?.includes(String(apiDoc._id))) return true;
-    if (isDoctorMatch(d, apiDoc.doctorId) || isDoctorMatch(d, rawName)) return true;
-    const curNameLower = d.name.toLowerCase().replace(/^(dr\.|dr|prof\.|prof|\(dr\.\))\s*/i, '').trim();
-    return curNameLower === cleanNameLower || (cleanNameLower.length > 5 && (curNameLower.includes(cleanNameLower) || cleanNameLower.includes(curNameLower)));
-  });
-
-  const department = (apiDoc.department || apiDoc.dept || curated?.department || '').trim();
-  const specialityId = curated?.specialityId || (department ? mapDepartmentToSpecialityId(department) : '');
-  const doctorId = apiDoc.doctorId || curated?.id || `DR-${apiDoc._id?.slice(-4) || 'GEN'}`;
-  const id = curated?.id || doctorId;
+  const department = (apiDoc.department || apiDoc.dept || '').trim();
+  const specialityId = apiDoc.specialityId || (department ? mapDepartmentToSpecialityId(department) : '');
+  const doctorId = apiDoc.doctorId || `DR-${apiDoc._id?.slice(-4) || 'GEN'}`;
+  const id = apiDoc.id || doctorId;
 
   // Parse specialization / expertise (only real data)
-  let expertiseList = curated?.expertise || [];
+  let expertiseList = Array.isArray(apiDoc.expertise) ? apiDoc.expertise : [];
   if (apiDoc.specialization || apiDoc.spec) {
     const fromApi = (apiDoc.specialization || apiDoc.spec).split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
     if (fromApi.length > 0) expertiseList = fromApi;
   }
 
-  // Parse highlights (ONLY real data from database or curated, never invent dummy bullet points)
+  // Parse highlights (ONLY real data from database)
   let highlightsList = [];
   if (Array.isArray(apiDoc.highlights) && apiDoc.highlights.length > 0) {
     highlightsList = apiDoc.highlights.filter(h => h && h.trim());
   } else if (Array.isArray(apiDoc.bulletPoints) && apiDoc.bulletPoints.length > 0) {
     highlightsList = apiDoc.bulletPoints.filter(h => h && h.trim());
-  } else if (curated?.highlights && curated.highlights.length > 0) {
-    highlightsList = curated.highlights;
   }
 
-  // Qualifications (ONLY real education, never fallback to 'MBBS')
-  const qualification = (apiDoc.education || curated?.qualification || '').trim();
-  let detailedQualifications = curated?.detailedQualifications || [];
-  if ((!detailedQualifications || detailedQualifications.length === 0) && qualification) {
+  // Qualifications (ONLY real education from database)
+  const qualification = (apiDoc.education || apiDoc.qualification || '').trim();
+  let detailedQualifications = Array.isArray(apiDoc.detailedQualifications) ? apiDoc.detailedQualifications : [];
+  if (detailedQualifications.length === 0 && qualification) {
     const degrees = qualification.split(/[|;,/]+/).map(s => s.trim()).filter(Boolean);
     detailedQualifications = degrees.map(deg => ({
       title: deg,
@@ -159,8 +159,8 @@ export function normalizeApiDoctor(apiDoc) {
     }));
   }
 
-  // Experience (ONLY real experience from database bio or curated, never invent '10+ Years Experience')
-  let experience = (curated?.experience || '').trim();
+  // Experience (ONLY real experience from database)
+  let experience = (apiDoc.experience || '').trim();
   if (!experience) {
     const bioText = (apiDoc.shortBio || apiDoc.longBio || apiDoc.shortDescription || apiDoc.longDescription || '').trim();
     if (bioText) {
@@ -176,7 +176,6 @@ export function normalizeApiDoctor(apiDoc) {
     (typeof apiDoc.userId === 'object' && apiDoc.userId?.avatar) ||
     apiDoc.image ||
     apiDoc.avatar ||
-    curated?.image ||
     ''
   ).trim();
   const isDummyImage = !candidateImage || 
@@ -185,24 +184,29 @@ export function normalizeApiDoctor(apiDoc) {
     candidateImage.includes('female-doc');
   const image = isDummyImage ? DEFAULT_AVATAR : candidateImage;
 
-  // Real OPD hours and room locations (never invent fake schedule or room)
-  const opdSchedule = (apiDoc.opdOfflineHours || apiDoc.opdOffline || curated?.opdSchedule || '').trim();
-  const roomNo = (apiDoc.room || apiDoc.sittingLocation || curated?.roomNo || '').trim();
-  const block = (apiDoc.block || curated?.block || '').trim();
-  const floor = (apiDoc.floor || curated?.floor || '').trim();
+  // Real OPD hours and room locations
+  const opdSchedule = (apiDoc.opdOfflineHours || apiDoc.opdOffline || apiDoc.opdSchedule || '').trim();
+  const roomNo = (apiDoc.room || apiDoc.sittingLocation || apiDoc.roomNo || '').trim();
+  const block = (apiDoc.block || '').trim();
+  const floor = (apiDoc.floor || '').trim();
 
-  // About bio (only real bio entered by admin, never auto-generate fake bio)
-  const about = (apiDoc.longBio || apiDoc.shortBio || apiDoc.longDescription || apiDoc.shortDescription || curated?.about || '').trim();
+  // About bio (only real bio entered by admin)
+  const about = (apiDoc.longBio || apiDoc.shortBio || apiDoc.longDescription || apiDoc.shortDescription || apiDoc.about || '').trim();
 
-  // Detailed Experience (only if curated has genuine entries, else empty array)
-  const detailedExperience = curated?.detailedExperience || [];
+  const detailedExperience = Array.isArray(apiDoc.detailedExperience) ? apiDoc.detailedExperience : [];
+
+  const languages = Array.isArray(apiDoc.languages)
+    ? apiDoc.languages
+    : (typeof apiDoc.languages === 'string' && apiDoc.languages.trim()
+        ? apiDoc.languages.split(/[,;]+/).map(s => s.trim()).filter(Boolean)
+        : ['English', 'Hindi']);
 
   return {
     _id: apiDoc._id,
     id: id,
     doctorId: doctorId,
     name: rawName,
-    title: (apiDoc.designation || curated?.title || '').trim(),
+    title: (apiDoc.designation || apiDoc.title || '').trim(),
     department: department,
     specialityId: specialityId,
     qualification: qualification,
@@ -214,19 +218,19 @@ export function normalizeApiDoctor(apiDoc) {
     block: block,
     floor: floor,
     image: image,
-    fee: apiDoc.fee ?? curated?.fee ?? null,
-    featured: curated?.featured ?? (apiDoc.designation?.toLowerCase().includes('hod') || false),
-    isOpdAvailable: apiDoc.liveStatus ? (apiDoc.liveStatus !== 'Off Duty' && apiDoc.liveStatus !== 'On Leave') : (curated?.isOpdAvailable !== false),
+    fee: apiDoc.fee ?? null,
+    featured: apiDoc.featured ?? (apiDoc.designation?.toLowerCase().includes('hod') || false),
+    isOpdAvailable: apiDoc.liveStatus ? (apiDoc.liveStatus !== 'Off Duty' && apiDoc.liveStatus !== 'On Leave') : (apiDoc.isOpdAvailable !== false),
     about: about,
     expertise: expertiseList,
     highlights: highlightsList,
     detailedQualifications: detailedQualifications,
     detailedExperience: detailedExperience,
-    languages: curated?.languages || (apiDoc.languages ? [apiDoc.languages] : ['English', 'Hindi']),
-    heroQualification: curated?.heroQualification || qualification,
-    heroDesignation: curated?.heroDesignation || apiDoc.designation || '',
-    heroDepartment: curated?.heroDepartment || department,
-    weeklySchedule: apiDoc.weeklySchedule || curated?.weeklySchedule || [],
+    languages: languages,
+    heroQualification: apiDoc.heroQualification || qualification,
+    heroDesignation: apiDoc.heroDesignation || apiDoc.designation || '',
+    heroDepartment: apiDoc.heroDepartment || department,
+    weeklySchedule: apiDoc.weeklySchedule || [],
     opdOnlineHours: apiDoc.opdOnlineHours || '',
     liveStatus: apiDoc.liveStatus || '',
     sittingLocation: apiDoc.sittingLocation || roomNo,
@@ -241,33 +245,46 @@ export function normalizeApiDoctor(apiDoc) {
   };
 }
 
+let inFlightDoctorsPromise = null;
+
 /**
- * Fetch all doctors from Backend API with static doctorsData fallback & merge
+ * Fetch all doctors from Backend API with static doctorsData fallback & merge.
+ * Deduplicates concurrent in-flight requests.
  */
 export async function getDoctorsList() {
-  try {
-    const res = await tryFetchWithFallback('/doctors', {
-      headers: { 'Accept': 'application/json' }
-    });
-
-    if (!res.ok) {
-      throw new Error(`Failed to fetch doctors: HTTP ${res.status}`);
-    }
-
-    const json = await res.json();
-    const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
-
-    if (rawList.length === 0) {
-      return doctorsData;
-    }
-
-    // Map each API doctor - Backend Database is the single source of truth for active doctors
-    const normalized = rawList.map(normalizeApiDoctor).filter(Boolean);
-    return normalized;
-  } catch (err) {
-    console.warn('Backend Doctor API offline or unreachable, using static catalogue fallback:', err.message);
-    return doctorsData;
+  if (inFlightDoctorsPromise) {
+    return inFlightDoctorsPromise;
   }
+
+  inFlightDoctorsPromise = (async () => {
+    try {
+      const res = await tryFetchWithFallback('/doctors', {
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (!res.ok) {
+        throw new Error(`Failed to fetch doctors: HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+
+      if (rawList.length === 0) {
+        return [];
+      }
+
+      // Map each API doctor - Backend Database is the single source of truth for active doctors
+      const normalized = rawList.map(normalizeApiDoctor).filter(Boolean);
+      return normalized;
+    } catch (err) {
+      console.warn('Backend Doctor API offline or unreachable:', err.message);
+      return [];
+    } finally {
+      inFlightDoctorsPromise = null;
+    }
+  })();
+
+  return inFlightDoctorsPromise;
 }
 
 /**
@@ -298,12 +315,10 @@ export async function getDoctorById(idOrSlug) {
     const found = list.find(d => isDoctorMatch(d, idOrSlug));
     if (found) return found;
   } catch (e) {
-    // Continue to fallback
+    // Ignore
   }
 
-  // 3. Fallback to local static doctorsData
-  const localMatch = doctorsData.find(d => isDoctorMatch(d, idOrSlug));
-  return localMatch ? normalizeApiDoctor(localMatch) : null;
+  return null;
 }
 
 /**

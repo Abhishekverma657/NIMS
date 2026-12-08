@@ -14,14 +14,14 @@ import { motion } from 'framer-motion';
 import { useDoctors } from '../context/DoctorContext';
 import { getDoctorSlug } from '../utils/doctorSlug';
 
-export default function DoctorProfile({ onOpenBooking: propOpenBooking }) {
+export default function DoctorProfile({ onOpenBooking: propOpenBooking, initialDoctor = null }) {
   const { openBooking: ctxOpenBooking } = useBooking();
   const onOpenBooking = propOpenBooking || ctxOpenBooking;
   const { id } = useParams();
   const navigate = useNavigate();
   const { doctors, getDoctor, fetchDoctor } = useDoctors();
-  const [profileDoctor, setProfileDoctor] = useState(() => getDoctor(id));
-  const [isLoading, setIsLoading] = useState(!profileDoctor);
+  const [profileDoctor, setProfileDoctor] = useState(() => initialDoctor || getDoctor(id));
+  const [isLoading, setIsLoading] = useState(() => !(initialDoctor || getDoctor(id)));
   const [copySuccess, setCopySuccess] = useState(false);
 
   const syncedSlugRef = useRef(null);
@@ -41,8 +41,10 @@ export default function DoctorProfile({ onOpenBooking: propOpenBooking }) {
 
     fetchDoctor(id)
       .then((freshDoc) => {
-        if (isMounted && freshDoc) {
-          setProfileDoctor(freshDoc);
+        if (isMounted) {
+          if (freshDoc) {
+            setProfileDoctor(freshDoc);
+          }
           setIsLoading(false);
         }
       })

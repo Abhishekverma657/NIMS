@@ -1,14 +1,44 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { doctorsData } from '../data/doctorsData.js';
 import { getDoctorsList, getDoctorById, bookOpdAppointment } from '../services/doctorService.js';
 import { isDoctorMatch, getDoctorSlug } from '../utils/doctorSlug.js';
 
 export { getDoctorSlug, isDoctorMatch, DoctorContext };
 
+const DOCTORS_CACHE_KEY = 'nims_doctors_cache_v1';
+const DOCTORS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function readCachedDoctors() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(DOCTORS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+      if (!parsed.ts || Date.now() - parsed.ts < DOCTORS_CACHE_TTL_MS) {
+        return parsed.data;
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
+
+function writeCachedDoctors(list) {
+  if (typeof window === 'undefined' || !Array.isArray(list) || list.length === 0) return;
+  try {
+    // Strip rawBackendData to keep sessionStorage lean
+    const compact = list.map(({ rawBackendData, ...rest }) => rest);
+    window.sessionStorage.setItem(DOCTORS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: compact }));
+  } catch {
+    // Ignore quota/storage errors
+  }
+}
+
 const DoctorContext = createContext({
-  doctors: doctorsData,
+  doctors: [],
   loading: false,
   error: null,
   refreshDoctors: () => {},
@@ -18,17 +48,18 @@ const DoctorContext = createContext({
 });
 
 export function DoctorProvider({ children }) {
-  const [doctors, setDoctors] = useState(doctorsData);
+  const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadDoctors = useCallback(async () => {
+  const loadDoctors = useCallback(async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const list = await getDoctorsList();
       if (Array.isArray(list) && list.length > 0) {
         setDoctors(list);
+        writeCachedDoctors(list);
       }
     } catch (err) {
       console.error('Error loading doctors in DoctorContext:', err);
@@ -39,7 +70,15 @@ export function DoctorProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    loadDoctors();
+    const cached = readCachedDoctors();
+    if (cached) {
+      setDoctors(cached);
+      setLoading(false);
+      // Refresh silently in background so any admin updates still sync
+      loadDoctors({ silent: true });
+    } else {
+      loadDoctors();
+    }
   }, [loadDoctors]);
 
   const doctorsRef = React.useRef(doctors);

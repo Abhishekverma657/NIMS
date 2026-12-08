@@ -1,10 +1,10 @@
 import DoctorProfile from '../../../views/DoctorProfile';
-import { doctorsData } from '../../../data/doctorsData';
-import { isDoctorMatch, getDoctorSlug } from '../../../utils/doctorSlug';
+import { getDoctorSlug } from '../../../utils/doctorSlug';
+import { getDoctorById } from '../../../services/doctorService';
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const doc = doctorsData.find((d) => isDoctorMatch(d, id));
+  const doc = await getDoctorById(id);
 
   if (!doc) {
     return {
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
 
   const slug = getDoctorSlug(doc);
   return {
-    title: `${doc.name} — ${doc.designation || doc.department || 'Specialist'}`,
+    title: `${doc.name} — ${doc.title || doc.designation || doc.department || 'Specialist'}`,
     description: `${doc.name} (${doc.qualification || ''}) at NIMS Hospital Jaipur. ${doc.experience || ''} experience in ${doc.department || 'Super Speciality'}. Book OPD appointment online.`,
     alternates: {
       canonical: `/doctor/${slug}`,
@@ -23,6 +23,8 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function Page() {
-  return <DoctorProfile />;
+export default async function Page({ params }) {
+  const { id } = await params;
+  const initialDoctor = await getDoctorById(id);
+  return <DoctorProfile initialDoctor={initialDoctor} />;
 }
