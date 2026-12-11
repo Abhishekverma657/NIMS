@@ -194,7 +194,13 @@ export default function About({ onOpenBooking: propOpenBooking, initialTab = 'ov
       <section className="nims-pagebanner">
         <div className="container">
           <div className="nims-pagebanner-content">
-            <h1 className="nims-pagebanner-title">About Us</h1>
+            <h1 className="nims-pagebanner-title">
+              {initialTab === 'founder'
+                ? 'Prof. (Dr.) Balvir S. Tomar, Founder & Chancellor'
+                : initialTab === 'purpose'
+                  ? 'Our Mission, Vision & Values'
+                  : 'About NIMS Hospital Jaipur'}
+            </h1>
             <nav aria-label="breadcrumb" className="nims-pagebanner-breadcrumb">
               <Link to="/" className="crumb-item">HOME</Link>
               <ChevronRight size={14} className="crumb-sep" />

@@ -423,7 +423,7 @@ export default function DoctorProfile({ onOpenBooking: propOpenBooking, initialD
 
               {/* Doctor Name */}
               <h1 className="doctor-hero-name">
-                {doctor.name}
+                {doctor.h1 || doctor.name}
               </h1>
 
               {/* Qualifications / Subtitle */}

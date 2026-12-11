@@ -60,10 +60,22 @@ const nextConfig = {
         destination: '/feedback',
         permanent: true,
       },
-      // Non-www -> www canonical host redirect
+      // Non-www & .net -> www.nimshospitals.in canonical host redirects
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'nimshospitals.in' }],
+        destination: 'https://www.nimshospitals.in/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'nimshospitals.net' }],
+        destination: 'https://www.nimshospitals.in/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.nimshospitals.net' }],
         destination: 'https://www.nimshospitals.in/:path*',
         permanent: true,
       },

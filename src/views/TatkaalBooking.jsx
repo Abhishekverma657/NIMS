@@ -767,10 +767,10 @@ export default function TatkaalBooking() {
               <Zap size={24} />
             </div>
             <div>
-              <div className="hero-title">
+              <h1 className="hero-title" style={{ margin: 0 }}>
                 <span>NIMS Tatkaal Seva</span>
                 <span className="hero-badge-247">24/7 ICU</span>
-              </div>
+              </h1>
               <div className="hero-desc">
                 Direct Triage Bed Allocation • Fast Command Desk
               </div>

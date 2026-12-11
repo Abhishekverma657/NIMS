@@ -9,10 +9,7 @@ export async function generateMetadata({ params }) {
   const doc = await getDoctorById(id);
 
   if (!doc) {
-    return {
-      title: 'Doctor Profile',
-      description: 'Consult experienced super-specialists and surgeons at NIMS Hospital Jaipur.',
-    };
+    notFound();
   }
 
   const slug = getDoctorSlug(doc);
@@ -26,6 +23,12 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
+    robots: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+    },
     alternates: {
       canonical: `/doctor/${slug}`,
     },

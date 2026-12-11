@@ -430,11 +430,23 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
 
       {/* BENTO STATS STRIP */}
       <section style={{
-        padding: '3.5rem 0',
+        padding: '3.25rem 0',
         background: '#ffffff',
         borderBottom: '1px solid var(--nims-border)'
       }}>
         <div className="container">
+          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+            <h1 style={{
+              fontSize: 'clamp(1.55rem, 2.8vw, 2.25rem)',
+              fontWeight: 800,
+              color: 'var(--nims-navy)',
+              margin: 0,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.2
+            }}>
+              NIMS Hospital Jaipur: 2,400+ Bed Super Speciality Hospital
+            </h1>
+          </div>
           <MotionStagger style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',

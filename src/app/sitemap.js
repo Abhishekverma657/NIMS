@@ -43,12 +43,26 @@ export default async function sitemap() {
     priority: 0.85,
   }));
 
+  const REDIRECTING_SLUGS = new Set([
+    'dr-nidhi',
+    'dr-r-k-jenew',
+    'dr-r-k-jenaw-r-k-mathur',
+    'dr-man-praksh-sharma',
+    'dr-vandhana-mayaur',
+    'dr-vinod',
+  ]);
+
   const doctorEntries = (Array.isArray(doctors) ? doctors : [])
     .filter((d) => d && (d.name || d.id))
     .map((d) => ({
-      url: `${BASE_URL}/doctor/${getDoctorSlug(d)}`,
-      lastModified: d.rawBackendData?.updatedAt
-        ? new Date(d.rawBackendData.updatedAt)
+      slug: getDoctorSlug(d),
+      doc: d,
+    }))
+    .filter(({ slug }) => slug && !REDIRECTING_SLUGS.has(slug))
+    .map(({ slug, doc }) => ({
+      url: `${BASE_URL}/doctor/${slug}`,
+      lastModified: doc.rawBackendData?.updatedAt
+        ? new Date(doc.rawBackendData.updatedAt)
         : new Date(),
       changeFrequency: 'weekly',
       priority: 0.75,

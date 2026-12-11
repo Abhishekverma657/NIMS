@@ -39,6 +39,13 @@ export function getDoctorSlug(doctorOrName) {
     slug = `dr-${slug}`;
   }
 
+  // Disambiguate duplicate Dr. Vinod profiles by department
+  if (slug === 'dr-vinod' && typeof doctorOrName === 'object' && doctorOrName.department) {
+    const dept = String(doctorOrName.department).toLowerCase();
+    if (dept.includes('ortho')) return 'dr-vinod-orthopaedics';
+    if (dept.includes('general surg')) return 'dr-vinod-general-surgery';
+  }
+
   return slug;
 }
 
@@ -68,7 +75,7 @@ export function isDoctorMatch(doctor, idOrSlug) {
   const slugWithoutDr = doctorSlug ? doctorSlug.replace(/^dr-/, '') : '';
   if (slugWithoutDr && slugWithoutDr === targetWithoutDr) return true;
 
-  // 5. Clean name match (e.g. "amitesh-agarwal" or "amitesh-nagarwal")
+  // 5. Clean name match (exact)
   const cleanDocName = (doctor.name || '')
     .toLowerCase()
     .replace(/^(dr\.|dr|prof\.|prof|\(dr\.\))\s*/i, '')
@@ -78,15 +85,6 @@ export function isDoctorMatch(doctor, idOrSlug) {
 
   if (cleanDocName && (cleanDocName === target || cleanDocName === targetWithoutDr)) {
     return true;
-  }
-
-  // 6. Support minor surname spelling variations (e.g. agarwal vs nagarwal)
-  const targetParts = targetWithoutDr.split('-');
-  const docParts = cleanDocName.split('-');
-  if (targetParts.length >= 2 && docParts.length >= 2) {
-    if (targetParts[0] === docParts[0] && (targetParts[1].includes(docParts[1]) || docParts[1].includes(targetParts[1]))) {
-      return true;
-    }
   }
 
   return false;

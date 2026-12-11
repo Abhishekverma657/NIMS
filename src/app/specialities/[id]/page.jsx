@@ -18,10 +18,7 @@ export async function generateMetadata({ params }) {
 
   const spec = specialitiesData.find((s) => s.id === id);
   if (!spec) {
-    return {
-      title: 'Speciality Details',
-      description: 'Explore super-speciality departments and doctors at NIMS Hospital Jaipur.',
-    };
+    notFound();
   }
 
   return {
