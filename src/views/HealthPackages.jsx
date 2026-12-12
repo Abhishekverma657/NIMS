@@ -2,7 +2,7 @@
 
 import { useBooking } from '../context/BookingContext';
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useLocation } from '../utils/routerCompat';
+import { useLocation } from '../utils/routerCompat';
 import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ShieldCheck, Tag, HeartPulse, Search } from 'lucide-react';
 import { packagesData } from '../data/packagesData';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,12 +15,12 @@ export default function HealthPackages({ onOpenBooking: propOpenBooking, onOpenP
   const [activeCategory, setActiveCategory] = useState('All');
   const [expandedPackage, setExpandedPackage] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchParams] = useSearchParams();
   const location = useLocation();
 
   // Auto-expand and scroll to package if targeted from Home page or URL param
   useEffect(() => {
-    const pkgId = searchParams.get('package') || (location.hash ? location.hash.replace('#', '') : null);
+    const sp = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const pkgId = sp?.get('package') || (location.hash ? location.hash.replace('#', '') : null);
     if (pkgId) {
       setExpandedPackage(pkgId);
       const targetPkg = packagesData.find(p => p.id === pkgId);
@@ -34,7 +34,7 @@ export default function HealthPackages({ onOpenBooking: propOpenBooking, onOpenP
         }
       }, 250);
     }
-  }, [searchParams, location.hash]);
+  }, [location.hash]);
 
   const categories = ['All', 'General Wellness', 'Full Body Checkup', 'Diabetes Care', 'Heart Health', 'Liver Care', 'Kidney Care', 'Thyroid Care', 'Men\'s Health'];
 

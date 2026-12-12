@@ -1,8 +1,20 @@
 import { notFound } from 'next/navigation';
 import DoctorProfile from '../../../views/DoctorProfile';
 import { getDoctorSlug } from '../../../utils/doctorSlug';
-import { getDoctorById } from '../../../services/doctorService';
+import { getDoctorById, getDoctorsList } from '../../../services/doctorService';
 import JsonLd from '../../../components/seo/JsonLd';
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const doctors = await getDoctorsList();
+  const slugs = new Set();
+  for (const doc of Array.isArray(doctors) ? doctors : []) {
+    const slug = getDoctorSlug(doc);
+    if (slug) slugs.add(slug);
+  }
+  return Array.from(slugs).map((id) => ({ id }));
+}
 
 export async function generateMetadata({ params }) {
   const { id } = await params;

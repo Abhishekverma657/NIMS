@@ -58,9 +58,6 @@ export const metadata = {
   verification: {
     google: 'j6QcYQETpP-ilnXj5v1bN831FnIK4mQHdIbuO65m5Zs',
   },
-  alternates: {
-    canonical: '/',
-  },
 };
 
 const hospitalJsonLd = {

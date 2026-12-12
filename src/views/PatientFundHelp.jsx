@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate, Link } from '../utils/routerCompat';
+import { useNavigate, Link } from '../utils/routerCompat';
 import {
   Heart, HeartHandshake, ShieldCheck, CheckCircle2, AlertCircle,
   Clock, IndianRupee, Users, Share2, Play, X, ArrowRight,
@@ -562,7 +562,6 @@ function PatientFundCard({ camp, onOpenDonate, onOpenVideo, onNavigate, onViewCo
 }
 
 export default function PatientFundHelp() {
-  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001/api';
@@ -633,13 +632,15 @@ export default function PatientFundHelp() {
 
   // Check URL params for payment return
   useEffect(() => {
-    const donationStatus = searchParams.get('donationStatus');
-    const orderId = searchParams.get('orderId');
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const donationStatus = sp.get('donationStatus');
+    const orderId = sp.get('orderId');
 
     if (donationStatus === 'success' && orderId) {
       verifyAndShowSuccess(orderId);
     }
-  }, [searchParams]);
+  }, []);
 
   const fetchActiveCampaigns = async () => {
     try {
@@ -1768,7 +1769,9 @@ export default function PatientFundHelp() {
                 type="button"
                 onClick={() => {
                   setShowSuccessModal(false);
-                  setSearchParams({});
+                  if (typeof window !== 'undefined') {
+                    window.history.replaceState({}, '', window.location.pathname);
+                  }
                   fetchActiveCampaigns();
                 }}
                 style={{

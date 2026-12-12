@@ -5,6 +5,8 @@ import JsonLd from '../../../components/seo/JsonLd';
 import PageFaqSection from '../../../components/seo/PageFaqSection';
 import { SPECIALITIES_SEO, buildMetadataFromSeo } from '../../../data/seoData';
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return specialitiesData.map((spec) => ({ id: spec.id }));
 }
