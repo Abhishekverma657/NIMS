@@ -5,6 +5,7 @@ import { MAIN_SEO, buildMetadataFromSeo } from '../data/seoData';
 
 const seo = MAIN_SEO['/'];
 export const metadata = buildMetadataFromSeo(seo);
+export const revalidate = 300;
 
 export default async function Page() {
   const initialDoctors = await getDoctorsList();

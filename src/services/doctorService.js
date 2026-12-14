@@ -19,45 +19,43 @@ function getApiCandidates() {
   if (!candidates.includes('https://api.nimshospitals.net/api')) {
     candidates.push('https://api.nimshospitals.net/api');
   }
-  // Never try localhost from a non-local browser (avoids mixed-content errors & timeout delays)
-  if (!isBrowser && !candidates.includes('http://localhost:5001/api')) {
+  // Never try localhost in production builds/workers
+  if (!isBrowser && process.env.NODE_ENV !== 'production' && !candidates.includes('http://localhost:5001/api')) {
     candidates.push('http://localhost:5001/api');
   }
   return candidates;
 }
 
-let activeBaseUrl = null;
-
 function buildFetchOptions(options = {}) {
-  const nextOptions = typeof window === 'undefined' && !options.cache && !options.next
-    ? { next: { revalidate: 60 } }
+  const isServer = typeof window === 'undefined';
+  const nextOptions = isServer && !options.cache && !options.next
+    ? { next: { revalidate: 300 } }
     : {};
-  const signal = options.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined);
-  return { ...nextOptions, ...options, ...(signal ? { signal } : {}) };
+  const headers = {
+    ...(options.headers || {}),
+    ...(isServer ? { 'User-Agent': 'Mozilla/5.0' } : {}),
+  };
+  return { ...nextOptions, ...options, headers };
 }
 
 export async function tryFetchWithFallback(path, options = {}) {
   const fetchOptions = buildFetchOptions(options);
-
-  if (activeBaseUrl) {
-    try {
-      const res = await fetch(`${activeBaseUrl}${path}`, fetchOptions);
-      if (res.ok) return res;
-    } catch (e) {
-      // If cached URL failed, try other candidates
-      activeBaseUrl = null;
-    }
-  }
-
   const candidates = getApiCandidates();
+
   for (const base of candidates) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
     try {
-      const res = await fetch(`${base}${path}`, fetchOptions);
+      const res = await fetch(`${base}${path}`, {
+        ...fetchOptions,
+        ...(controller && !options.signal ? { signal: controller.signal } : {}),
+      });
+      if (timer) clearTimeout(timer);
       if (res.ok) {
-        activeBaseUrl = base;
         return res;
       }
     } catch (err) {
+      if (timer) clearTimeout(timer);
       // try next candidate
     }
   }
@@ -264,46 +262,45 @@ export function normalizeApiDoctor(apiDoc) {
   };
 }
 
-let inFlightDoctorsPromise = null;
+// Cache plain normalized data (never share in-flight Promises across Cloudflare Worker requests)
+let cachedDoctorsList = null;
+let cachedDoctorsAt = 0;
+const DOCTORS_CACHE_TTL_MS = 5 * 60 * 1000;
 
 /**
- * Fetch all doctors from Backend API with static doctorsData fallback & merge.
- * Deduplicates concurrent in-flight requests.
+ * Fetch all doctors from Backend API.
+ * Uses plain-data TTL cache (safe for Cloudflare Workers, avoids cross-request I/O errors).
  */
 export async function getDoctorsList() {
-  if (inFlightDoctorsPromise) {
-    return inFlightDoctorsPromise;
+  const now = Date.now();
+  if (cachedDoctorsList && cachedDoctorsList.length > 0 && now - cachedDoctorsAt < DOCTORS_CACHE_TTL_MS) {
+    return cachedDoctorsList;
   }
 
-  inFlightDoctorsPromise = (async () => {
-    try {
-      const res = await tryFetchWithFallback('/doctors', {
-        headers: { 'Accept': 'application/json' }
-      });
+  try {
+    const res = await tryFetchWithFallback('/doctors', {
+      headers: { 'Accept': 'application/json' }
+    });
 
-      if (!res.ok) {
-        throw new Error(`Failed to fetch doctors: HTTP ${res.status}`);
-      }
-
-      const json = await res.json();
-      const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
-
-      if (rawList.length === 0) {
-        return [];
-      }
-
-      // Map each API doctor - Backend Database is the single source of truth for active doctors
-      const normalized = rawList.map(normalizeApiDoctor).filter(Boolean);
-      return normalized;
-    } catch (err) {
-      console.warn('Backend Doctor API offline or unreachable:', err.message);
-      return [];
-    } finally {
-      inFlightDoctorsPromise = null;
+    if (!res.ok) {
+      throw new Error(`Failed to fetch doctors: HTTP ${res.status}`);
     }
-  })();
 
-  return inFlightDoctorsPromise;
+    const json = await res.json();
+    const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+
+    if (rawList.length === 0) {
+      return cachedDoctorsList || [];
+    }
+
+    const normalized = rawList.map(normalizeApiDoctor).filter(Boolean);
+    cachedDoctorsList = normalized;
+    cachedDoctorsAt = Date.now();
+    return normalized;
+  } catch (err) {
+    console.warn('Backend Doctor API offline or unreachable:', err.message);
+    return cachedDoctorsList || [];
+  }
 }
 
 /**
