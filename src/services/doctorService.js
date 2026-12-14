@@ -42,9 +42,12 @@ export async function tryFetchWithFallback(path, options = {}) {
   const fetchOptions = buildFetchOptions(options);
   const candidates = getApiCandidates();
 
+  const isBrowser = typeof window !== 'undefined';
+  const timeoutMs = isBrowser ? 15000 : 5500;
+
   for (const base of candidates) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const res = await fetch(`${base}${path}`, {
         ...fetchOptions,
