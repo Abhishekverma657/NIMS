@@ -93,7 +93,6 @@ import { specialitiesData } from '../data/specialitiesData';
 import './SpecialitiesSection.css';
 import { useDoctors } from '../context/DoctorContext';
 import PageFaqSection from '../components/seo/PageFaqSection';
-import { MAIN_SEO } from '../data/seoData';
 import { packagesData } from '../data/packagesData';
 import SpecialityCard from '../components/specialities/SpecialityCard';
 import DoctorCard from '../components/doctors/DoctorCard';
@@ -106,7 +105,7 @@ import { videoReviewsData } from '../data/videoReviewsData';
 import { writtenTestimonialsData } from '../data/writtenTestimonialsData';
 import ModernHeroSlider from '../components/home/ModernHeroSlider';
 
-export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBooking: propOpenPackageBooking, initialDoctors = [] }) {
+export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBooking: propOpenPackageBooking, initialDoctors = [], faqs = [] }) {
   const { openBooking: ctxOpenBooking, openPackageBooking: ctxOpenPackageBooking } = useBooking();
   const onOpenBooking = propOpenBooking || ctxOpenBooking;
   const onOpenPackageBooking = propOpenPackageBooking || ctxOpenPackageBooking;
@@ -1189,7 +1188,7 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
       </section>
 
       {/* FREQUENTLY ASKED QUESTIONS */}
-      <PageFaqSection faqs={MAIN_SEO['/']?.faqs} />
+      <PageFaqSection faqs={faqs} />
 
       {/* NIMS TATKAAL SEVA & EMERGENCY APP DOWNLOAD BANNER */}
       <section style={{
