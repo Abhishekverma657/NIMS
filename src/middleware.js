@@ -8,6 +8,49 @@ const REDIRECTING_DOCTOR_SLUGS = new Set([
   'dr-vandhana-mayaur',
 ]);
 
+const REDIRECTING_SPECIALITY_SLUGS = new Set([
+  'oncology',
+  'gynaecology',
+]);
+
+const VALID_SPECIALITY_SLUGS = new Set([
+  'bmt',
+  'cardiology',
+  'clinical-hematology',
+  'clinical-psychology',
+  'ctvs',
+  'dental',
+  'emergency-medicine',
+  'endocrinology',
+  'ent',
+  'gastroenterology',
+  'general-medicine',
+  'general-surgery',
+  'interventional-radiology',
+  'ivf',
+  'liver-transplant',
+  'medical-oncology',
+  'neonatology',
+  'nephrology',
+  'neurology',
+  'neurosurgery',
+  'nuclear-medicine',
+  'obstetrics-gynaecology',
+  'ophthalmology',
+  'orthopaedics',
+  'paediatrics',
+  'physiotherapy',
+  'plastic-surgery',
+  'psychiatry',
+  'radiation-oncology',
+  'skin-vd',
+  'spine-surgery',
+  'surgical-gastroenterology',
+  'surgical-oncology',
+  'tb-resp-diseases',
+  'urology',
+]);
+
 const NOT_FOUND_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,7 +74,7 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
   <div class="card">
     <div class="badge">ERROR 404</div>
     <h1>Page Not Found</h1>
-    <p>The doctor profile you are looking for could not be found or may have moved.</p>
+    <p>The page you are looking for could not be found or may have moved.</p>
     <div class="actions">
       <a href="/" class="primary">Back to Home</a>
       <a href="/specialities" class="secondary">Explore Specialities</a>
@@ -40,8 +83,28 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+function notFoundResponse() {
+  return new NextResponse(NOT_FOUND_HTML, {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith('/specialities/')) {
+    const slug = pathname.replace(/^\/specialities\//, '').replace(/\/+$/, '').toLowerCase();
+    if (!slug) return NextResponse.next();
+    if (slug.includes('/') || (!VALID_SPECIALITY_SLUGS.has(slug) && !REDIRECTING_SPECIALITY_SLUGS.has(slug))) {
+      return notFoundResponse();
+    }
+    return NextResponse.next();
+  }
 
   if (!pathname.startsWith('/doctor/')) {
     return NextResponse.next();
@@ -72,14 +135,7 @@ export async function middleware(request) {
     clearTimeout(timer);
 
     if (res.status === 404) {
-      return new NextResponse(NOT_FOUND_HTML, {
-        status: 404,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'X-Robots-Tag': 'noindex, nofollow',
-          'Cache-Control': 'no-store',
-        },
-      });
+      return notFoundResponse();
     }
   } catch {
     // On API timeout/error, let Next.js page handle normally
@@ -89,5 +145,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/doctor/:path*'],
+  matcher: ['/doctor/:path*', '/specialities/:path*'],
 };
