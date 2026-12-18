@@ -350,6 +350,10 @@ export default function DoctorProfile({ onOpenBooking: propOpenBooking, initialD
               <img 
                 src={imageSrc} 
                 alt={doctor.name} 
+                width={170}
+                height={170}
+                fetchPriority="high"
+                decoding="async"
                 style={{ 
                   width: '100%', 
                   height: '100%', 

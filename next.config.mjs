@@ -116,6 +116,43 @@ const nextConfig = {
         destination: '/doctor/dr-vandana-mahaur',
         permanent: true,
       },
+      {
+        source: '/doctor/dr-mohit',
+        destination: '/doctor/dr-mohit-roy',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-ajay-narayan',
+        destination: '/doctor/dr-ajay-narayan-sharma',
+        permanent: true,
+      },
+      {
+        source: '/doctor/dr-amitesh-agarwal',
+        destination: '/doctor/dr-amitesh-nagarwal',
+        permanent: true,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: '/assets/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/_next/static/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
     ];
   },
 };

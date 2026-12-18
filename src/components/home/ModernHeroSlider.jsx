@@ -195,6 +195,10 @@ export default function ModernHeroSlider({ slides, onOpenBooking, onOpenPackageB
             <img 
               src={slides[current].image} 
               alt={slides[current].alt || 'NIMS Medical College & Hospital'} 
+              width={1672}
+              height={941}
+              fetchPriority={current === 0 ? 'high' : 'auto'}
+              decoding="async"
               className="nims-hero-img"
               style={slides[current].objectPosition ? { objectPosition: slides[current].objectPosition } : undefined}
             />

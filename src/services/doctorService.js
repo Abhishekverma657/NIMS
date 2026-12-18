@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { specialitiesData } from '../data/specialitiesData.js';
 import { isDoctorMatch, getDoctorSlug } from '../utils/doctorSlug.js';
 
@@ -306,11 +307,19 @@ export async function getDoctorsList() {
   }
 }
 
+const cachedDoctorBySlug = new Map();
+
 /**
- * Fetch single doctor by ID or Slug
+ * Fetch single doctor by ID or Slug (deduplicated per request + 5-min TTL cache)
  */
-export async function getDoctorById(idOrSlug) {
+export const getDoctorById = cache(async function getDoctorById(idOrSlug) {
   if (!idOrSlug) return null;
+
+  const key = String(idOrSlug).toLowerCase().trim();
+  const cached = cachedDoctorBySlug.get(key);
+  if (cached && Date.now() - cached.at < DOCTORS_CACHE_TTL_MS) {
+    return cached.data;
+  }
 
   // 1. Try fetching from Backend API directly
   try {
@@ -321,7 +330,11 @@ export async function getDoctorById(idOrSlug) {
     if (res.ok) {
       const json = await res.json();
       if (json.data) {
-        return normalizeApiDoctor(json.data);
+        const normalized = normalizeApiDoctor(json.data);
+        if (normalized) {
+          cachedDoctorBySlug.set(key, { data: normalized, at: Date.now() });
+        }
+        return normalized;
       }
     }
   } catch (err) {
@@ -332,13 +345,16 @@ export async function getDoctorById(idOrSlug) {
   try {
     const list = await getDoctorsList();
     const found = list.find(d => isDoctorMatch(d, idOrSlug));
-    if (found) return found;
+    if (found) {
+      cachedDoctorBySlug.set(key, { data: found, at: Date.now() });
+      return found;
+    }
   } catch (e) {
     // Ignore
   }
 
   return null;
-}
+});
 
 /**
  * Submit an OPD Appointment Booking to Backend API

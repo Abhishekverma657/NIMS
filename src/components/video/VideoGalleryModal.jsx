@@ -40,6 +40,7 @@ const VideoGalleryModal = ({ activeVideoIndex, setActiveVideoIndex, videoList = 
       >
         {/* Close Button */}
         <button
+          aria-label="Close video modal"
           onClick={() => setActiveVideoIndex(null)}
           style={{
             position: 'absolute',
@@ -66,6 +67,7 @@ const VideoGalleryModal = ({ activeVideoIndex, setActiveVideoIndex, videoList = 
 
         {/* Prev Button */}
         <button
+          aria-label="Previous video"
           onClick={(e) => {
             e.stopPropagation();
             setActiveVideoIndex((prev) => (prev > 0 ? prev - 1 : videoList.length - 1));
@@ -97,6 +99,7 @@ const VideoGalleryModal = ({ activeVideoIndex, setActiveVideoIndex, videoList = 
 
         {/* Next Button */}
         <button
+          aria-label="Next video"
           onClick={(e) => {
             e.stopPropagation();
             setActiveVideoIndex((prev) => (prev < videoList.length - 1 ? prev + 1 : 0));
@@ -128,15 +131,26 @@ const VideoGalleryModal = ({ activeVideoIndex, setActiveVideoIndex, videoList = 
 
         {/* Video Player */}
         <div style={{ height: '60vh', minHeight: '300px', width: '100%', background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <video
-            key={videoList[activeVideoIndex]?.id}
-            controls
-            autoPlay
-            playsInline
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-          >
-            <source src={videoList[activeVideoIndex]?.videoUrl} type="video/mp4" />
-          </video>
+          {videoList[activeVideoIndex]?.youtubeId ? (
+            <iframe
+              key={videoList[activeVideoIndex]?.id}
+              src={`https://www.youtube-nocookie.com/embed/${videoList[activeVideoIndex].youtubeId}?autoplay=1&rel=0`}
+              title={videoList[activeVideoIndex]?.title || 'NIMS Patient Story'}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{ width: '100%', height: '100%', border: 0 }}
+            />
+          ) : (
+            <video
+              key={videoList[activeVideoIndex]?.id}
+              controls
+              autoPlay
+              playsInline
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            >
+              <source src={videoList[activeVideoIndex]?.videoUrl} type="video/mp4" />
+            </video>
+          )}
         </div>
 
         {/* Video Details */}

@@ -34,20 +34,40 @@ const VideoCard = ({ item, index, setActiveVideoModal }) => {
             overflow: 'hidden'
           }}
         >
-          {/* Video Preview Frame */}
-          <video 
-            src={`${item.videoUrl}#t=2.0`} 
-            preload="metadata" 
-            style={{ 
-              position: 'absolute', 
-              top: 0, 
-              left: 0, 
-              width: '100%', 
-              height: '100%', 
-              objectFit: 'cover',
-              opacity: 0.8
-            }} 
-          />
+          {/* Video Preview Frame (Lite YouTube thumbnail or fallback video) */}
+          {item.youtubeId ? (
+            <img
+              src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
+              alt={item.title || 'NIMS Patient Story'}
+              width={480}
+              height={360}
+              loading="lazy"
+              decoding="async"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                opacity: 0.88
+              }}
+            />
+          ) : (
+            <video 
+              src={`${item.videoUrl}#t=2.0`} 
+              preload="none" 
+              style={{ 
+                position: 'absolute', 
+                top: 0, 
+                left: 0, 
+                width: '100%', 
+                height: '100%', 
+                objectFit: 'cover',
+                opacity: 0.8
+              }} 
+            />
+          )}
 
           <motion.div
             whileHover={{ scale: 1.15 }}

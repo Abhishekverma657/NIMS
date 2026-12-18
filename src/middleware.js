@@ -6,7 +6,13 @@ const REDIRECTING_DOCTOR_SLUGS = new Set([
   'dr-r-k-jenaw-r-k-mathur',
   'dr-man-praksh-sharma',
   'dr-vandhana-mayaur',
+  'dr-mohit',
+  'dr-ajay-narayan',
+  'dr-amitesh-agarwal',
 ]);
+
+const slugCheckCache = new Map();
+const SLUG_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const REDIRECTING_SPECIALITY_SLUGS = new Set([
   'oncology',
@@ -120,6 +126,11 @@ export async function middleware(request) {
     return NextResponse.next();
   }
 
+  const cached = slugCheckCache.get(slug);
+  if (cached && Date.now() - cached.at < SLUG_CACHE_TTL_MS) {
+    return cached.exists ? NextResponse.next() : notFoundResponse();
+  }
+
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.nimshospitals.in/api';
 
   try {
@@ -135,7 +146,11 @@ export async function middleware(request) {
     clearTimeout(timer);
 
     if (res.status === 404) {
+      slugCheckCache.set(slug, { exists: false, at: Date.now() });
       return notFoundResponse();
+    }
+    if (res.ok) {
+      slugCheckCache.set(slug, { exists: true, at: Date.now() });
     }
   } catch {
     // On API timeout/error, let Next.js page handle normally

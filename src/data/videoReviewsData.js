@@ -1,8 +1,27 @@
 export const videoReviewsData = [
   {
-    id: 'vid-1',
-    title: "3 साल का दर्द और चलने की मजबूरी... अब बदल गई है नई उम्मीद में!",
-    videoUrl: "https://lms-media-storage-2026.s3.ap-south-1.amazonaws.com/niims%20video/3%20%E0%A4%B8%E0%A4%BE%E0%A4%B2%20%E0%A4%95%E0%A4%BE%20%E0%A4%A6%E0%A4%B0%E0%A5%8D%E0%A4%A6%20%E0%A4%94%E0%A4%B0%20%E0%A4%9A%E0%A4%B2%E0%A4%A8%E0%A5%87%20%E0%A4%95%E0%A5%80%20%E0%A4%AE%E0%A4%9C%E0%A4%AC%E0%A5%82%E0%A4%B0%E0%A5%80...%20%E0%A4%85%E0%A4%AC%20%E0%A4%AC%E0%A4%A6%E0%A4%B2%20%E0%A4%97%E0%A4%88%20%E0%A4%B9%E0%A5%88%20%E0%A4%A8%E0%A4%88%20%E0%A4%89%E0%A4%AE%E0%A5%8D%E0%A4%AE%E0%A5%80%E0%A4%A6%20%E0%A4%AE%E0%A5%87%E0%A4%82%21%20%E2%9C%A8%E0%A4%AD%E0%A4%B0%E0%A4%A4%E0%A4%AA%E0%A5%81%E0%A4%B0%20%E0%A4%95%E0%A5%87%20%E0%A4%AE%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%B0%E0%A4%A6%E0%A5%80%E0%A4%A8%20%E0%A4%9C%E0%A5%80%202-3%20%E0%A4%B8%E0%A4%BE%E0%A4%B2%E0%A5%8B%E0%A4%82%20.mp4"
+    id: 'vid-yt-1',
+    title: "उम्मीद की एक नई किरण! ✨ताजिकिस्तान से आई हमारी मरीज",
+    youtubeId: "W7zAMIkgXS4",
+    videoUrl: "https://www.youtube.com/watch?v=W7zAMIkgXS4"
+  },
+  {
+    id: 'vid-yt-2',
+    title: "खोई हुई रोशनी लौटी! निम्स हॉस्पिटल में एक और मेडिकल मिरेकल — प्रदीप कुमार जी",
+    youtubeId: "IsJftPBRMJI",
+    videoUrl: "https://www.youtube.com/watch?v=IsJftPBRMJI"
+  },
+  {
+    id: 'vid-yt-3',
+    title: "ज़िंदगी बचाने से लेकर आवाज़ लौटाने तक — 37 वर्षीय मरीज",
+    youtubeId: "RTCHBjV_AnI",
+    videoUrl: "https://www.youtube.com/watch?v=RTCHBjV_AnI"
+  },
+  {
+    id: 'vid-yt-4',
+    title: "वेंटिलेटर से नई ज़िंदगी तक का सफर! — शाहरुख (CKD)",
+    youtubeId: "UTpXcQHd0xo",
+    videoUrl: "https://www.youtube.com/watch?v=UTpXcQHd0xo"
   },
   {
     id: 'vid-2',

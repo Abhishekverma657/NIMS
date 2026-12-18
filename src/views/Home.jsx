@@ -322,7 +322,7 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
   const heroSlides = [
     {
       id: 0,
-      image: '/assets/slider/slider3.png',
+      image: '/assets/slider/slider3.webp',
       alt: 'NIMS Medical College & Hospital',
       badge: '⚡ 24×7 Level-1 Emergency & Quaternary Care',
       titlePart1: 'Healing built on ',
@@ -335,7 +335,7 @@ export default function Home({ onOpenBooking: propOpenBooking, onOpenPackageBook
     },
     {
       id: 1,
-      image: '/assets/slider/nims-jansewa-bus-wide.jpg',
+      image: '/assets/slider/nims-jansewa-bus-wide.webp',
       alt: 'NIMS Hospital Free Jansewa Bus Service',
       isBanner: true,
       objectPosition: 'center center',

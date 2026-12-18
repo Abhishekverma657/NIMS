@@ -31,7 +31,7 @@ export const metadata = {
     type: 'website',
     images: [
       {
-        url: '/assets/slider/slider3.png',
+        url: '/assets/slider/slider3.webp',
         width: 1672,
         height: 941,
         alt: 'NIMS Hospital Jaipur',
@@ -43,7 +43,7 @@ export const metadata = {
     title: 'NIMS Hospital Jaipur | 2,400-Bed Super-Speciality Hospital',
     description:
       "One of India's largest 2,400-bed super-speciality hospitals with NABH accreditation and 24x7 emergency care.",
-    images: ['/assets/slider/slider3.png'],
+    images: ['/assets/slider/slider3.webp'],
   },
   icons: {
     icon: [
@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        <Script id="meta-pixel" strategy="afterInteractive">
+        <Script id="meta-pixel" strategy="lazyOnload">
           {`
             !function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?

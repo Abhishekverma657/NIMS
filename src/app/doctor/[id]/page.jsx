@@ -4,6 +4,8 @@ import { getDoctorSlug } from '../../../utils/doctorSlug';
 import { getDoctorById } from '../../../services/doctorService';
 import JsonLd from '../../../components/seo/JsonLd';
 
+export const revalidate = 300;
+
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const doc = await getDoctorById(id);
